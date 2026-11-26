@@ -195,8 +195,23 @@ campo vacío se vuelve a la suma limpia de los apuntes.
   da más que sumar lo de cada uno, así que se añade una línea ⚡ con las dos
   más cercanas combinadas. Para comparar euros con puntos y
   con servicios, cada uno se mide en ventas medias propias.
+- **Ventas que te bajan el incentivo**: solo puede pasar con una unidad sin
+  CARE o sin seguro justo encima de un tramo. Cuenta en el porcentaje sin sumar
+  arriba, y si lo deja por debajo del tramo baja el multiplicador de todo el
+  mes (la facturación y el score solo suben). Con el mes del ejemplo (275,62 €,
+  CARE en el 45 % justo y seguros en el 32,5 %), una venta más de 1.400 € sin
+  nada lo deja en 169,50 €; con CARE y seguro, en 282,51 €. Mientras se apunta,
+  el formulario lo dice: "Esta venta te baja 106,12 €", qué multiplicador baja
+  y cuánto sumaría con el servicio que le falta. Se calcula con la venta ya
+  metida en el mes, así que es justo lo que bajará el total. No sale al editar
+  (corregir un importe también "baja"). Al guardarla, el aviso de tramo lleva
+  los euros: "(−106,12 €)". En la lista no sale en negativo: baja el
+  incentivo, y con él lo que deja cada venta.
 - Aviso de riesgo: cuando quedan una o ninguna venta de margen antes de
-  caer de tramo de attach, avisa y cifra lo que se perdería. Las fichas
+  caer de tramo de attach, avisa y cifra lo que se perdería con la próxima
+  unidad sin servicio, una como las tuyas de media. Si CARE y seguros están los
+  dos al límite, lo dice junto ("sin CARE ni seguro te baja a × 1 y × 0,75:
+  pierdes 106,12 €"); antes se quedaba en lo que bajaba uno solo. Las fichas
   de CARE y seguros muestran siempre el margen disponible
   ("aguantas 3 ventas sin CARE") y, debajo, cuántos servicios faltan para el
   siguiente tramo ("con 2 seguros más, × 1,25"): con los tramos de seguros tan

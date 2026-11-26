@@ -350,6 +350,13 @@
   }
   .addnote:hover{color:var(--ink)}
   .accnote{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.4}
+  /* Aviso del formulario cuando la venta que apuntas te baja el incentivo */
+  .efecto{
+    margin:12px 0 0;padding:10px 12px;border-radius:12px;font-size:12.5px;line-height:1.45;color:var(--ink);
+    background:color-mix(in srgb,var(--bad) 9%,transparent);border:1px solid color-mix(in srgb,var(--bad) 34%,transparent);
+  }
+  .efecto .ef1{display:block;font-size:13.5px;font-weight:800;color:var(--bad);margin-bottom:2px}
+  .efecto b{font-weight:800}
   .toggles{display:flex;gap:10px;margin-top:12px}
   .tog{
     flex:1;border:1.5px solid var(--line);background:var(--surface2);color:var(--muted);
@@ -731,6 +738,7 @@
       <button class="tog" id="tCare" type="button">+ CARE</button>
       <button class="tog" id="tSeg" type="button">+ SEGURO</button>
     </div>
+    <p class="efecto" id="fEfecto" role="status" aria-live="polite" hidden></p>
     <p class="accnote" id="accNote" hidden>No cuenta como venta para los porcentajes. Si lleva CARE o seguro, ese servicio sí suma.</p>
     <div class="fmeta">
       <label class="datechip" id="dateChip">
@@ -782,7 +790,7 @@
 
     <nav class="indice" aria-label="Índice de la ayuda">
       <p><b>La fórmula</b><button type="button" data-ir="ay-p1">Parte 1</button><button type="button" data-ir="ay-p2">Parte 2</button><button type="button" data-ir="ay-p3">Parte 3</button><button type="button" data-ir="ay-p4">Parte 4</button><button type="button" data-ir="ay-ej">Ejemplos</button></p>
-      <p><b>Usar la app</b><button type="button" data-ir="ay-obj">Objetivo</button><button type="button" data-ir="ay-subir">Para subir</button><button type="button" data-ir="ay-ritmo">Ritmo</button><button type="button" data-ir="ay-proy">Proyección</button><button type="button" data-ir="ay-aporta">Lo que te deja</button><button type="button" data-ir="ay-sueltos">Sueltos</button><button type="button" data-ir="ay-varios">Varios productos</button><button type="button" data-ir="ay-uds">Varias unidades</button><button type="button" data-ir="ay-iva">IVA</button><button type="button" data-ir="ay-propios">Tus productos</button><button type="button" data-ir="ay-precios">Precios</button><button type="button" data-ir="ay-siempre">Lo de siempre</button><button type="button" data-ir="ay-escapadas">Se escaparon</button><button type="button" data-ir="ay-mespasado">Mes pasado</button><button type="button" data-ir="ay-plus">Plus</button><button type="button" data-ir="ay-cobrado">Lo cobrado</button><button type="button" data-ir="ay-equipo">Equipo</button><button type="button" data-ir="ay-copia">Copia</button></p>
+      <p><b>Usar la app</b><button type="button" data-ir="ay-obj">Objetivo</button><button type="button" data-ir="ay-subir">Para subir</button><button type="button" data-ir="ay-ritmo">Ritmo</button><button type="button" data-ir="ay-proy">Proyección</button><button type="button" data-ir="ay-aporta">Lo que te deja</button><button type="button" data-ir="ay-baja">Si una venta te baja</button><button type="button" data-ir="ay-sueltos">Sueltos</button><button type="button" data-ir="ay-varios">Varios productos</button><button type="button" data-ir="ay-uds">Varias unidades</button><button type="button" data-ir="ay-iva">IVA</button><button type="button" data-ir="ay-propios">Tus productos</button><button type="button" data-ir="ay-precios">Precios</button><button type="button" data-ir="ay-siempre">Lo de siempre</button><button type="button" data-ir="ay-escapadas">Se escaparon</button><button type="button" data-ir="ay-mespasado">Mes pasado</button><button type="button" data-ir="ay-plus">Plus</button><button type="button" data-ir="ay-cobrado">Lo cobrado</button><button type="button" data-ir="ay-equipo">Equipo</button><button type="button" data-ir="ay-copia">Copia</button></p>
     </nav>
 
     <h4 id="ay-p1">Parte 1 · Cuantitativa (ventas)</h4>
@@ -832,6 +840,11 @@
     <p>Debajo del importe de cada venta aparece <b>lo que te deja</b>: tu incentivo del mes repartido entre tus ventas. Cada una se lleva su parte según lo que factura, su score y los CARE y seguros que lleva: lo que suben esos multiplicadores se reparte entre las ventas que los llevan. Sumadas todas, dan tu incentivo (el plus va aparte).</p>
     <p>Por ejemplo, en un mes de 40 ventas de 1.400 €, 18 con CARE y 13 de ellas también con seguro, una venta sin nada te deja <b>3,53 €</b>, una con CARE <b>7,42 €</b> y una con CARE y seguro <b>12,37 €</b>. Una funda deja céntimos.</p>
     <p class="ov-note">Hasta los 20.000 € de facturación el incentivo es 0, y lo que dejan tus ventas también: empiezan a dejarte dinero a partir de ahí. Para saber qué te conviene vender ahora, mira la línea de lo que te falta para subir.</p>
+
+    <h4 id="ay-baja">Si una venta te baja el incentivo</h4>
+    <p>Puede pasar, y solo de una manera: con una unidad <b>sin CARE o sin seguro</b> cuando estás justo encima de un tramo. Esa unidad cuenta en el porcentaje sin sumar arriba, así que el porcentaje baja, y si cae por debajo del tramo baja el multiplicador de <b>todo el mes</b>, no solo el de esa venta. La facturación y el score nunca bajan por vender más.</p>
+    <p>En el mes del ejemplo de arriba llevas 275,62 €, con el CARE en el 45 % justo y los seguros en el 32,5 %. Una venta más de 1.400 € sin nada lo deja en <b>169,50 €</b>, porque el CARE baja a × 1 y los seguros a × 0,75. La misma venta con CARE y seguro lo sube a <b>282,51 €</b>.</p>
+    <p class="ov-note">La app te avisa en tres momentos. Antes: el aviso rojo de arriba sale cuando la próxima unidad sin servicio ya te baja de tramo. Mientras apuntas la venta: el formulario te dice cuánto te quita y cuánto te sumaría con el servicio que le falta. Y al guardarla, con lo que has perdido. En la lista no sale en negativo: lo que baja es el incentivo del mes, y con él lo que deja cada venta. Se recupera vendiendo los CARE o seguros que falten: la línea de lo que te falta para subir te dice cuántos.</p>
 
     <h4 id="ay-sueltos">Ventas y sueltos</h4>
     <p>Una <b>venta</b> es la de un aparato y es lo que divide en los porcentajes de attach. Todo lo que va por su cuenta (un accesorio, un phoneCare o un Insurama sin aparato) se apunta como <b>Libre</b>: suma a tu facturación y a tu score, y <b>no cuenta como venta</b>.</p>
@@ -1088,6 +1101,7 @@
     <h3>Novedades</h3>
     <p class="sub">Lo que ha cambiado en la app desde la última vez.</p>
     <ul class="nov">
+      <li data-v="2026-11d"><span>⚠️</span><div><b>Si una venta te va a bajar el incentivo, lo sabes antes.</b> Una unidad sin CARE o sin seguro justo en el límite de un tramo baja todo el mes: al apuntarla, la app te dice cuánto y lo que te sumaría con el servicio.</div></li>
       <li data-v="2026-11c"><span>🧾</span><div><b>Lo que te deja cada venta, sin cifras raras.</b> Ahora es tu incentivo repartido entre tus ventas: suman lo que cobras, y las que llevan CARE o seguro dejan más.</div></li>
       <li data-v="2026-11b"><span>💵</span><div><b>Lo que cobraste.</b> En un mes cerrado, apunta lo que puso la nómina y verás si la app acertó. La gráfica y el total del año lo usan.</div></li>
       <li data-v="2026-11b"><span>📅</span><div><b>Ventas olvidadas, en su mes.</b> Si estás en un mes pasado, la venta que apuntes ya lleva fecha de ese mes.</div></li>
@@ -1634,10 +1648,16 @@
     const risk=cerrado?null:riesgo(c);
     let tipHtml="";
     if(risk){
+      // "a × 1 y × 0,75" en el orden de "sin CARE ni seguro"
+      const dos=risk.bajo.length>1, igual=dos&&risk.bajo[0]===risk.bajo[1];
+      const destino=neg=>{
+        const xs=risk.bajo.map(b=>(neg?"<b>":"")+"×&nbsp;"+fmtMult.format(b)+(neg?"</b>":""));
+        return igual?"los dos a "+xs[0]:"a "+xs.join(" y ");
+      };
       tipHtml = risk.m===0
-        ? "⚠️ <b>Cuidado:</b> la próxima unidad sin "+risk.label+" te baja a <b>× "+fmtMult.format(risk.bajo)+"</b>"
-          +(risk.perdida>=0.01?" y pierdes <b>"+fmtEUR.format(risk.perdida)+"</b>":"")
-        : "⚠️ <b>Cuidado:</b> solo aguantas <b>1 unidad más</b> sin "+risk.label+" antes de bajar a ×&nbsp;"+fmtMult.format(risk.bajo);
+        ? "⚠️ <b>Cuidado:</b> la próxima unidad sin "+risk.label+" te baja "+destino(true)
+          +(risk.perdida>=0.01?(dos?": pierdes":" y pierdes")+" <b>"+fmtEUR.format(risk.perdida)+"</b>":"")
+        : "⚠️ <b>Cuidado:</b> solo aguantas <b>1 unidad más</b> sin "+risk.label+" antes de bajar "+destino(false);
     }
     $("tip").innerHTML=tipHtml;
     $("tip").className="tip"+(tipHtml?" warn":"");
@@ -1722,6 +1742,8 @@
       : "";
 
     renderTrend();
+    // Lo que vaya a hacer la venta a medio apuntar depende de cómo esté el mes
+    pintarEfecto();
   }
 
   // Días trabajados y por trabajar de un mes, y adónde llegaría el incentivo a
@@ -2359,22 +2381,33 @@
     return Math.max(1,Math.ceil((umbral*nAt-100*nOk)/(100-umbral)-1e-9));
   }
 
-  // Riesgo de caer de tramo con las próximas ventas
+  // Riesgo de caer de tramo con las próximas unidades. Si CARE y seguros están
+  // los dos al límite, la próxima sin ninguno baja los dos a la vez y se dice
+  // junto: por separado, el aviso se quedaba en lo que bajaba uno solo.
   function riesgo(c){
-    const out=[];
+    if(!c.nAt) return null;
+    const at=[];
     [["care",c.pctCare,c.nCare,c.ov.care!=null,"CARE"],["seg",c.pctSeg,c.nSeg,c.ov.seg!=null,"seguro"]].forEach(([k,pct,nOk,manual,label])=>{
-      if(manual||pct==null||!c.nAt) return;
+      if(manual||pct==null) return;
       const T=tramosAt(k,c.F), paso=pasoAttach(k,pct,c.F);
       if(!paso) return;
-      const umbral=T[paso].desde, bajo=T[paso-1].mult;
-      const m=margen(nOk,c.nAt,umbral);
+      const m=margen(nOk,c.nAt,T[paso].desde);
       if(m>1) return;
-      const nuevoPct=nOk/(c.nAt+m+1)*100;
-      const t=k==="care"?computeTotals(c.fact,c.score,nuevoPct,c.pctSeg,c.F,c.X):computeTotals(c.fact,c.score,c.pctCare,nuevoPct,c.F,c.X);
-      out.push({m,label,perdida:c.total-t.total,bajo});
+      // Con m+1 unidades más sin el servicio ya se ha caído: a donde caiga
+      at.push({m,label,bajo:multAttach(k,nOk/(c.nAt+m+1)*100,c.F)});
     });
-    out.sort((x,y)=>x.m-y.m||y.perdida-x.perdida);
-    return out[0]||null;
+    if(!at.length) return null;
+    const m=Math.min(...at.map(r=>r.m)), ya=at.filter(r=>r.m===m);
+    // Lo que pierdes con la próxima: una unidad como las tuyas de media, sin
+    // ningún servicio. Lo que factura y puntúa ella también cuenta, para que
+    // cuadre con lo que dice el formulario al apuntarla.
+    let perdida=0;
+    if(m===0){
+      const pc=c.ov.care!=null?c.pctCare:c.nCare/(c.nAt+1)*100;
+      const ps=c.ov.seg!=null?c.pctSeg:c.nSeg/(c.nAt+1)*100;
+      perdida=c.total-computeTotals(c.fact+c.fact/c.nAt,c.score+c.score/c.nAt,pc,ps,c.F,c.X).total;
+    }
+    return {m,label:ya.map(r=>r.label).join(" ni "),bajo:ya.map(r=>r.bajo),perdida};
   }
 
   // Los cuatro saltos de tramo que tienes a mano, ordenados por lo cerca que
@@ -2712,6 +2745,7 @@
       $("formTitle").textContent=esAcc?"Suelto · no cuenta para %"
         :(q.uds>1?q.uds+" unidades centrales":"Nueva venta");
     }
+    pintarEfecto();
   }
   let careManual=false, segManual=false;
   $("tCare").onclick=()=>{togCare=!togCare;careManual=true;refreshTogs();guardarBorrador();};
@@ -2752,7 +2786,8 @@
     $("btnCancelEdit").hidden=true;
   }
 
-  $("fDate").addEventListener("change",refreshDateChip);
+  // Otra fecha puede ser otro mes, con otros porcentajes
+  $("fDate").addEventListener("change",()=>{ refreshDateChip(); pintarEfecto(); });
 
   // La nota casi nunca hace falta: las líneas ya dicen qué se ha vendido
   function mostrarNota(ver){
@@ -3020,8 +3055,8 @@
     $("fAmount").dataset.base=Math.max(0,(isNaN(p)?0:p)-sumP);
     $("fScore").dataset.base=Math.max(0,(isNaN(s)?0:s)-sumS);
   }
-  $("fAmount").addEventListener("input",()=>{anotarBase();pintarNeto();guardarBorrador();});
-  $("fScore").addEventListener("input",()=>{anotarBase();guardarBorrador();});
+  $("fAmount").addEventListener("input",()=>{anotarBase();pintarNeto();guardarBorrador();pintarEfecto();});
+  $("fScore").addEventListener("input",()=>{anotarBase();guardarBorrador();pintarEfecto();});
   $("fNote").addEventListener("input",guardarBorrador);
 
   function anadirLinea(it){
@@ -3090,27 +3125,28 @@
     if(!$("fResults").hidden&&document.activeElement!==$("fBuscar")) $("fResults").hidden=true;
   },{passive:true});
 
-  $("btnSave").onclick=()=>{
+  // La venta tal como está en el formulario, o null si aún no hay nada que apuntar
+  function ventaDelForm(){
     const amount=parseDec($("fAmount").value);
     const score=parseDec($("fScore").value);
-    const date=$("fDate").value||todayISO();
     const amt=isNaN(amount)?0:amount;
     const sc=isNaN(score)?0:score;
-    if(amt===0&&sc===0&&!togCare&&!togSeg){ $("fAmount").focus(); return; }
-    const acc=esAcc;
-    const d=new Date(date+"T12:00:00");
-    const items=lineas.map(l=>({n:l.n,p:l.p,s:l.s,c:l.c,ac:l.ac||0,eq:l.eq||0}));
-    // A facturación va sin IVA; el bruto se guarda para poder volver a editarla
-    const neto=netoTicket();
+    if(amt===0&&sc===0&&!togCare&&!togSeg) return null;
     const q=cantidades();
-    const nueva={id:uid(),date,ts:Date.now(),amount:neto,bruto:amt,score:sc,
-      care:togCare,seguro:togSeg,acc:acc,uds:q.uds,nc:q.nc,ng:q.ng,
-      note:$("fNote").value.trim(),items:items};
+    // A facturación va sin IVA; el bruto se guarda para poder volver a editarla
+    return {id:uid(),date:$("fDate").value||todayISO(),ts:Date.now(),amount:netoTicket(),bruto:amt,score:sc,
+      care:togCare,seguro:togSeg,acc:esAcc,uds:q.uds,nc:q.nc,ng:q.ng,
+      note:$("fNote").value.trim(),items:lineas.map(l=>({n:l.n,p:l.p,s:l.s,c:l.c,ac:l.ac||0,eq:l.eq||0}))};
+  }
+
+  $("btnSave").onclick=()=>{
+    const nueva=ventaDelForm();
+    if(!nueva){ $("fAmount").focus(); return; }
+    const d=new Date(nueva.date+"T12:00:00");
     if(editingId){
       const pre=computeMonth(d.getFullYear(),d.getMonth());
       const v=state.ventas.find(x=>x.id===editingId);
-      if(v){ v.amount=neto; v.bruto=amt; v.score=sc; v.care=togCare; v.seguro=togSeg; v.acc=acc;
-        v.uds=q.uds; v.nc=q.nc; v.ng=q.ng; v.date=date; v.note=$("fNote").value.trim(); v.items=items; }
+      if(v) ["amount","bruto","score","care","seguro","acc","uds","nc","ng","date","note","items"].forEach(k=>{ v[k]=nueva[k]; });
       lastAddedId=editingId;
       save();
       view={y:d.getFullYear(),m:d.getMonth()};
@@ -3139,6 +3175,57 @@
     avisar(pre,nv);
   }
 
+  /* Lo que le hace al incentivo la venta que estás apuntando, antes de
+     guardarla. Solo se dice cuando lo baja, que es lo raro y lo que importa:
+     una unidad sin CARE o sin seguro divide en el porcentaje sin sumar arriba,
+     y si lo deja por debajo de un tramo baja el multiplicador de todo el mes,
+     no solo el de esa venta. Se calcula con la venta ya metida en el mes, así
+     que es justo lo que cambiará el total al guardarla. */
+  function conVentas(lista,fn){
+    const antes=state.ventas;
+    state.ventas=lista;
+    try{ return fn(); } finally{ state.ventas=antes; }
+  }
+  function efectoVenta(v){
+    // Un suelto no divide en el porcentaje: solo suma
+    if(!v||v.acc||!(v.uds>0)) return null;
+    const d=new Date(v.date+"T12:00:00"), y=d.getFullYear(), m=d.getMonth();
+    if(isNaN(y)) return null;
+    const pre=computeMonth(y,m);
+    const con=x=>conVentas(state.ventas.concat([x]),()=>computeMonth(y,m));
+    const post=con(v);
+    const dif=round2(post.total-pre.total);
+    if(dif>-0.005) return null;
+    const bajaC=post.mCare<pre.mCare, bajaS=post.mSeg<pre.mSeg;
+    // La misma venta con el servicio que le falta en cada unidad
+    let alt=null;
+    if(bajaC||bajaS){
+      const x=Object.assign({},v);
+      if(bajaC){ x.care=true; x.nc=Math.max(v.nc||0,v.uds); }
+      if(bajaS){ x.seguro=true; x.ng=Math.max(v.ng||0,v.uds); }
+      alt=round2(con(x).total-pre.total);
+    }
+    return {dif,pre,post,bajaC,bajaS,alt,uds:v.uds};
+  }
+  function pintarEfecto(){
+    const el=$("fEfecto");
+    // Al editar no: corregir un importe mal tecleado también "baja", y no es un aviso
+    const e=editingId?null:efectoVenta(ventaDelForm());
+    el.hidden=!e;
+    if(!e){ el.innerHTML=""; return; }
+    const xm=m=>"×&nbsp;"+fmtMult.format(m), pc=p=>fmtPct.format(p)+"&nbsp;%";
+    let por="";
+    if(e.bajaC&&e.bajaS) por="El CARE baja a "+xm(e.post.mCare)+" ("+pc(e.post.pctCare)+") y los seguros a "+xm(e.post.mSeg)+" ("+pc(e.post.pctSeg)+").";
+    else if(e.bajaC) por="El CARE baja a "+xm(e.post.mCare)+" ("+pc(e.post.pctCare)+").";
+    else if(e.bajaS) por="Los seguros bajan a "+xm(e.post.mSeg)+" ("+pc(e.post.pctSeg)+").";
+    else if(e.post.tS.nivel<e.pre.tS.nivel) por="El score baja a "+xm(e.post.tS.mult)+".";
+    if(e.alt!=null){
+      const srv=(e.bajaC&&e.bajaS?"CARE y seguro":(e.bajaC?"CARE":"seguro"))+(e.uds>1?" en las "+e.uds+" unidades":"");
+      por+=" Con "+srv+(e.alt>=0.01?" te sumaría <b>"+fmtEUR.format(e.alt)+"</b>.":" no te bajaría.");
+    }
+    el.innerHTML='<span class="ef1">⚠️ Esta venta te baja '+fmtEUR.format(-e.dif)+"</span>"+por.trim();
+  }
+
   // Compara el mes antes y después para avisar de subidas y bajadas de tramo
   function avisar(pre,nv){
     const post=computeMonth(view.y,view.m);
@@ -3160,8 +3247,10 @@
     const meta=post.X.obj||0;
     const metaHecha=meta&&pre.fact<meta&&post.fact+1e-9>=meta;
     let msg;
+    // Con lo que se ha perdido: "baja a × 0,75" solo no dice si es mucho o poco
+    const dif=round2(post.total-pre.total);
     if(metaHecha){ confetti(); msg="🎯 ¡Objetivo del mes cumplido! "+fmtEUR0.format(meta); }
-    else if(down) msg=down;
+    else if(down) msg=down+(dif<=-0.01?" (−"+fmtEUR.format(-dif)+")":"");
     else if(up){ confetti(); msg=up; }
     else msg = nv ? (nv.acc?"Apuntado como suelto ✓":"Venta añadida ✓") : "Cambios guardados ✓";
     // Duplicar se ofrece siempre en un alta (varias unidades iguales al mismo cliente),
@@ -3693,7 +3782,7 @@
   // es de este móvil y no viaja en las copias.
   // Cada novedad lleva la versión en que salió (data-v); se enseñan las que
   // son más nuevas que lo último visto
-  const NOVEDADES="2026-11c";
+  const NOVEDADES="2026-11d";
   const NOV_KEY="incentivos:novedades";
   function verNovedades(estrena){
     let visto="";

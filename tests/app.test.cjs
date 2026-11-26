@@ -1146,7 +1146,7 @@ test("recorrido completo: apuntar, buscar, editar, deshacer, objetivo, copia, bo
 test("el índice de la ayuda lleva a cada sección", async () => {
   const p = await abrir(undefined, "2026-11-20T12:00:00");
   await p.click("#btnInfo");
-  assert.equal(await p.locator("#dlgInfo .indice [data-ir]").count(), 23);
+  assert.equal(await p.locator("#dlgInfo .indice [data-ir]").count(), 24);
   // Cada botón lleva a una sección que existe
   const destinos = await p.$$eval("#dlgInfo .indice [data-ir]", l => l.map(b => !!document.getElementById(b.dataset.ir)));
   assert.ok(destinos.every(Boolean));
@@ -1268,5 +1268,116 @@ test("60 meses al azar: lo que deja cada venta suma el incentivo, nunca es negat
     const mapa = new Map(dejaDe.map(s => s.split("|")));
     iguales.forEach(ids => assert.equal(new Set(ids.map(id => mapa.get(id))).size, 1, "mes " + m + ": ventas iguales, cifras iguales"));
   }
+  await cerrar(p);
+});
+
+/* ===== Ventas que te bajan el incentivo ===== */
+
+// El mes de la ayuda sin IVA, para que el importe tecleado sea el que cuenta
+function mesAyuda() {
+  const ventas = [];
+  for (let i = 0; i < 40; i++) ventas.push(ventaN(i, 1400, 12, i < 18, i < 13));
+  return { ventas, overrides: {}, iva: 0 };
+}
+const efecto = async p => (await p.locator("#fEfecto").isHidden()) ? null : texto(p, "#fEfecto");
+
+test("si la venta que apuntas te baja el incentivo, el formulario dice cuánto y lo que daría con el servicio", async () => {
+  // 40 ventas: CARE en el 45 % justo (18/40) y seguros en el 32,5 % (13/40)
+  const p = await abrir(mesAyuda(), "2026-11-20T12:00:00");
+  assert.equal(await texto(p, "#totalIncentivo"), "275,62 €");
+  assert.equal(await efecto(p), null);
+  await p.fill("#fAmount", "1400");
+  await p.fill("#fScore", "12");
+  // Sin nada: 18/41 = 43,9 % de CARE (× 1) y 13/41 = 31,7 % de seguros (× 0,75) → 169,50 €
+  let t = await efecto(p);
+  assert.match(t, /Esta venta te baja 106,12 €/);
+  assert.match(t, /El CARE baja a × 1 \(43,9 %\) y los seguros a × 0,75 \(31,7 %\)/);
+  assert.match(t, /Con CARE y seguro te sumaría 6,89 €/);
+  // Con CARE solo bajan los seguros
+  await p.click("#tCare");
+  t = await efecto(p);
+  assert.match(t, /Esta venta te baja 63,74 €/);
+  assert.match(t, /Los seguros bajan a × 0,75 \(31,7 %\)\. Con seguro te sumaría 6,89 €/);
+  assert.doesNotMatch(t, /CARE baja/);
+  // Con los dos ya no baja: no hay aviso
+  await p.click("#tSeg");
+  assert.equal(await efecto(p), null);
+  // Un suelto no divide en el porcentaje: nunca baja
+  await p.click("#segAcc");
+  assert.equal(await efecto(p), null);
+  await p.click("#segVenta");
+  assert.match(await efecto(p), /te baja 106,12 €/);
+  // Al guardarla, el aviso dice lo que has perdido y el total baja eso mismo
+  await p.click("#btnSave");
+  assert.match(await texto(p, "#toastMsg"), /bajan a × 1 y × 0,75 \(−106,12 €\)/);
+  assert.equal(await texto(p, "#totalIncentivo"), "169,50 €");
+  assert.equal(await efecto(p), null, "el formulario queda limpio");
+  await cerrar(p);
+});
+
+test("el aviso de arriba cuenta lo que bajan CARE y seguros juntos, igual que el formulario", async () => {
+  // Los dos están al límite: la próxima sin ninguno baja los dos y se pierde
+  // lo mismo que dice el formulario con una venta como las demás
+  const p = await abrir(mesAyuda(), "2026-11-20T12:00:00");
+  assert.match(await texto(p, "#tip"), /la próxima unidad sin CARE ni seguro te baja a × 1 y × 0,75: pierdes 106,12 €/);
+  await cerrar(p);
+  // Si solo uno está al límite, se dice solo ese
+  const q = await abrir(mesDeVentas(7, 9, 20));
+  assert.match(await texto(q, "#tip"), /la próxima unidad sin CARE te baja a × 0,25 y pierdes/);
+  assert.doesNotMatch(await texto(q, "#tip"), /seguro/);
+  await cerrar(q);
+});
+
+test("al editar no sale el aviso del formulario, pero al guardar se dice lo que baja", async () => {
+  const p = await abrir(mesAyuda(), "2026-11-20T12:00:00");
+  await p.click("#btnLista");
+  const mas = await p.$("#verMas");
+  if (mas) await mas.click();
+  // v14 lleva CARE y no seguro: sin él, 17/40 = 42,5 % de CARE → × 1 → 220,50 €
+  await p.click('[data-edit="v14"]');
+  await p.click("#tCare");
+  assert.equal(await efecto(p), null);
+  await p.click("#btnSave");
+  assert.match(await texto(p, "#toastMsg"), /El attach de CARE baja a × 1 \(−55,12 €\)/);
+  assert.equal(await texto(p, "#totalIncentivo"), "220,50 €");
+  await cerrar(p);
+});
+
+test("50 ventas al azar junto a los tramos: lo que dice el formulario es lo que baja el total al guardar", async () => {
+  let seed = 7;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const num = s => parseFloat(s.replace(/\./g, "").replace(",", "."));
+  const p = await abrir(undefined, "2026-11-20T12:00:00");
+  let avisos = 0;
+  for (let k = 0; k < 50; k++) {
+    // Meses en el límite justo de un tramo de CARE y de uno de seguros, o al azar
+    const n = ri(12, 60);
+    const care = rnd() < 0.7 ? Math.ceil(n * [35, 40, 45][ri(0, 2)] / 100) : ri(0, n);
+    const seg = rnd() < 0.7 ? Math.ceil(n * [30, 32, 38][ri(0, 2)] / 100) : ri(0, n);
+    const ventas = [];
+    for (let i = 0; i < n; i++) ventas.push(ventaN(i, [1400, 900, 2100][ri(0, 2)], [12, 8, 20][ri(0, 2)], i < care, i >= n - seg));
+    await p.evaluate(([k, v]) => { localStorage.setItem(k, v); localStorage.removeItem("incentivos:draft"); }, [KEY, JSON.stringify({ ventas, overrides: {} })]);
+    await p.reload();
+    const antes = num(await texto(p, "#totalIncentivo"));
+    // Con IVA, como viene la app: el formulario cuenta lo mismo que se guardará
+    await p.fill("#fAmount", String([1400, 300, 2100, 59][ri(0, 3)]));
+    await p.fill("#fScore", String(ri(0, 25)));
+    if (rnd() < 0.3) await p.click("#tCare");
+    if (rnd() < 0.3) await p.click("#tSeg");
+    const t = await efecto(p);
+    await p.click("#btnSave");
+    const despues = num(await texto(p, "#totalIncentivo"));
+    if (t) {
+      avisos++;
+      const baja = num(t.match(/te baja ([\d.]+,\d\d) €/)[1]);
+      assert.ok(Math.abs(antes - despues - baja) < 0.005, k + ": dice " + baja + " y baja " + (antes - despues));
+      const sumaria = t.match(/te sumaría ([\d.]+,\d\d) €/);
+      if (sumaria) assert.ok(num(sumaria[1]) > 0);
+    } else {
+      assert.ok(despues >= antes - 0.005, k + ": no avisó y bajó de " + antes + " a " + despues);
+    }
+  }
+  assert.ok(avisos >= 10, "salieron " + avisos + " avisos");
   await cerrar(p);
 });
