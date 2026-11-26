@@ -195,6 +195,16 @@ campo vacío se vuelve a la suma limpia de los apuntes.
 - Progreso hacia el siguiente tramo de facturación, score y attach.
 - Historial por meses (navegación ‹ ›), lista de ventas por día y total
   estimado del año.
+- **Ventas olvidadas, en su mes**: estando en un mes pasado, el formulario ya
+  trae fecha de ese mes (su último día), así que lo que se apunte cae ahí y no
+  en el mes de hoy.
+- **Meses cerrados**: en un mes ya terminado no salen el aviso de riesgo ni la
+  línea de lo que falta para subir, y las fichas hablan en pasado ("te
+  quedaste a 1 seguro del × 1,25", "acabó en el tramo alto").
+- **Lo que cobraste**: en un mes cerrado se apunta lo que puso la nómina y la
+  app dice si acertó y por cuánto ("Cobraste 512,40 €, 116,58 € más de lo que
+  calculó la app"). No cambia ningún cálculo; la gráfica (con ✓) y el total
+  del año usan lo cobrado donde está apuntado.
 - Mes de ejemplo para ver la app funcionando sin apuntar nada, con objetivo y
   datos de tienda incluidos. Se borra entero, sin tocar lo que ya tuvieras.
 - Editar ventas, y borrar con botón Deshacer.
@@ -203,7 +213,17 @@ campo vacío se vuelve a la suma limpia de los apuntes.
   copia (JSON): se manda uno mismo por WhatsApp o correo, o se guarda en
   iCloud. En el ordenador se descarga. Importar la recupera.
 - **Novedades**: tras una actualización con cambios que contar, quien ya usaba
-  la app los ve una vez al abrirla. A quien la estrena no se le enseñan.
+  la app ve una vez lo que no había visto. A quien la estrena no se le
+  enseñan. Cada novedad lleva la versión en que salió (`data-v`) y la constante
+  `NOVEDADES` dice cuál es la última.
+- **Al volver a la app**: la app instalada se queda abierta en segundo plano
+  días enteros. Al volver, si ha cambiado el día se pone al día (y si ha
+  cambiado el mes, pasa al nuevo), sin perder lo que se estuviera apuntando.
+- **Versión nueva**: al volver a la app, como mucho cada media hora, compara
+  su código con el de la web publicada; si es otro, avisa arriba con un botón
+  "Actualizar".
+- **Ayuda con índice**: "Cómo se calcula" abre con un índice de la fórmula
+  (las cuatro partes y los ejemplos) y del uso de la app.
 - Funciona sin conexión una vez instalada (service worker), con icono
   propio en la pantalla de inicio.
 - Gráfica de evolución de los últimos 6 meses (tocar una barra abre ese mes).
@@ -236,6 +256,11 @@ Safari borra el almacenamiento de una web tras varios días sin visitarla.
 **Instalada en la pantalla de inicio esto no ocurre**, así que la app muestra
 un aviso recordándolo mientras no esté instalada, y recuerda guardar una copia
 si hace más de dos semanas de la última.
+
+Safari y la app instalada **no comparten datos**: la app recién instalada
+empieza vacía. Por eso el aviso de instalar, a quien ya tiene ventas en Safari,
+le dice que guarde antes una copia; y la app instalada y vacía ofrece
+"¿Tenías ventas en Safari? Importa tu copia".
 
 ## Publicar gratis para todo el equipo (GitHub Pages)
 

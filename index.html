@@ -489,6 +489,8 @@
   .tcol .tghost .tbar{border-radius:0 0 3px 3px}
   .tcol .tval{text-align:center;line-height:1.25}
   .tcol .tproy{display:block;font-size:9px;font-weight:700;color:var(--muted)}
+  /* Lo cobrado de verdad, con su marca */
+  .tcol .treal{color:var(--good);margin-right:1px}
   #trendSub.mejor{color:var(--good);font-weight:800}
   #trendSub.peor{color:var(--bad);font-weight:800}
 
@@ -546,6 +548,12 @@
   .mio button{background:none;border:none;color:var(--muted);font-size:14px;cursor:pointer;padding:2px 4px}
   .danger{color:var(--bad) !important}
   .askrow{display:flex;gap:8px;padding:0 20px 20px}
+  /* Índice de la ayuda: enlaces en forma de píldora */
+  .indice{margin:4px 0 6px}
+  .indice p{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:8px 0}
+  .indice b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:3px;width:100%}
+  .indice button{background:var(--surface2);border:1px solid var(--line);border-radius:99px;padding:4px 10px;
+    font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer}
   .nov{list-style:none;margin:6px 0 0;padding:0}
   .nov li{display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.4}
   .nov li:first-child{border-top:none}
@@ -603,6 +611,11 @@
 
 <div class="topsafe" aria-hidden="true"></div>
 <div class="wrap">
+  <div class="demobar" id="versionBar" hidden>
+    <span>Hay una versión nueva de la app</span>
+    <button type="button" id="btnActualizar">Actualizar</button>
+  </div>
+
   <div class="demobar" id="demoBar" hidden>
     <span>Estás viendo un mes de ejemplo</span>
     <button type="button" id="btnQuitarEjemplo">Borrar ejemplo</button>
@@ -610,7 +623,7 @@
 
   <div class="install" id="installTip" hidden>
     <div><b>Guarda la app en tu pantalla de inicio</b>
-    Toca <span class="ios">Compartir</span> y luego <span class="ios">Añadir a pantalla de inicio</span>. Si no lo haces, el iPhone puede borrar tus ventas tras unos días sin abrirla.</div>
+    Toca <span class="ios">Compartir</span> y luego <span class="ios">Añadir a pantalla de inicio</span>. Si no lo haces, el iPhone puede borrar tus ventas tras unos días sin abrirla.<span id="installCopia" hidden> Antes, toca <b class="ios">Guardar copia</b> (abajo del todo): la app instalada empieza vacía, y dentro recuperas tus ventas con <b class="ios">Importar</b>.</span></div>
     <button id="installClose" aria-label="Cerrar aviso">✕</button>
   </div>
 
@@ -641,6 +654,9 @@
     <button type="button" class="meta" id="btnMeta">
       <span class="mtxt" id="metaTxt">＋ Ponte un objetivo</span>
       <span class="mbar" id="metaBar" hidden><i id="metaFill"></i></span>
+    </button>
+    <button type="button" class="meta" id="btnCobrado" hidden>
+      <span class="mtxt" id="cobradoTxt"></span>
     </button>
     <div class="tip" id="tip" hidden></div>
     <button type="button" class="lev1" id="levs" hidden></button>
@@ -676,7 +692,7 @@
       <div class="hint" id="hSeg"></div>
       <button class="pencil" id="editSeg" aria-label="Editar % SEGUROS">✎</button>
     </div>
-    <div class="tile wide" id="tileP4" hidden>
+    <div class="tile wide" id="tileP4" hidden role="button" tabindex="0" aria-label="Objetivos y datos de la tienda de este mes">
       <div class="t"><span class="tname">Objetivos y tienda</span></div>
       <div class="p4chips" id="p4Chips"></div>
       <div class="hint" id="hP4"></div>
@@ -761,15 +777,20 @@
     <p class="sub">Fórmula de incentivos en 4 partes. El resultado de cada parte alimenta a la siguiente.</p>
     <p class="ov-note" id="infoCual"></p>
 
-    <h4>Parte 1 · Cuantitativa (ventas)</h4>
+    <nav class="indice" aria-label="Índice de la ayuda">
+      <p><b>La fórmula</b><button type="button" data-ir="ay-p1">Parte 1</button><button type="button" data-ir="ay-p2">Parte 2</button><button type="button" data-ir="ay-p3">Parte 3</button><button type="button" data-ir="ay-p4">Parte 4</button><button type="button" data-ir="ay-ej">Ejemplos</button></p>
+      <p><b>Usar la app</b><button type="button" data-ir="ay-obj">Objetivo</button><button type="button" data-ir="ay-subir">Para subir</button><button type="button" data-ir="ay-ritmo">Ritmo</button><button type="button" data-ir="ay-proy">Proyección</button><button type="button" data-ir="ay-aporta">Lo que aporta</button><button type="button" data-ir="ay-sueltos">Sueltos</button><button type="button" data-ir="ay-varios">Varios productos</button><button type="button" data-ir="ay-uds">Varias unidades</button><button type="button" data-ir="ay-iva">IVA</button><button type="button" data-ir="ay-propios">Tus productos</button><button type="button" data-ir="ay-precios">Precios</button><button type="button" data-ir="ay-siempre">Lo de siempre</button><button type="button" data-ir="ay-escapadas">Se escaparon</button><button type="button" data-ir="ay-mespasado">Mes pasado</button><button type="button" data-ir="ay-plus">Plus</button><button type="button" data-ir="ay-cobrado">Lo cobrado</button><button type="button" data-ir="ay-equipo">Equipo</button><button type="button" data-ir="ay-copia">Copia</button></p>
+    </nav>
+
+    <h4 id="ay-p1">Parte 1 · Cuantitativa (ventas)</h4>
     <p>Tu facturación del mes se multiplica por un porcentaje según el tramo alcanzado:</p>
     <table id="infoFact"></table>
 
-    <h4>Parte 2 · Cualitativa (score)</h4>
+    <h4 id="ay-p2">Parte 2 · Cualitativa (score)</h4>
     <p>El resultado de la parte 1 se multiplica según tu score acumulado:</p>
     <table id="infoScore"></table>
 
-    <h4>Parte 3 · Attach CARE y SEGUROS</h4>
+    <h4 id="ay-p3">Parte 3 · Attach CARE y SEGUROS</h4>
     <p>Se aplican dos multiplicadores más, uno por tu % de CARE y otro por tu % de SEGUROS. Cada uno tiene sus tramos:</p>
     <table id="infoCare"></table>
     <table id="infoSeg" style="margin-top:10px"></table>
@@ -777,77 +798,86 @@
     <p class="ov-note" style="margin-top:8px">La app calcula el attach como servicios vendidos ÷ ventas del mes. Si el número no cuadra con el del sistema, pulsa ✎ en la ficha y escribe <b>cuántos CARE o seguros llevas</b> y <b>cuántas unidades centrales</b>: el porcentaje lo saca ella sola mientras escribes, y lo que apuntes después se le sigue sumando. Las unidades valen para las dos fichas.</p>
     <p class="ov-note">La <b>facturación</b> también lleva su ✎: si la cifra del sistema no coincide con la suma de tus apuntes, escríbela y manda esa. Deja el campo vacío para volver a la suma automática.</p>
 
-    <h4>Ventas y sueltos</h4>
+    <h4 id="ay-p4">Parte 4 · Multiplicadores colectivos</h4>
+    <p>Cuatro multiplicadores más sobre el resultado de las tres primeras partes, según el trabajo de toda la tienda y tus objetivos. Los datos se ponen cada mes en la ficha <b>Objetivos y tienda</b>, y los puedes cambiar cuando llegue el dato definitivo. Lo que no pongas cuenta × 1.</p>
+    <div id="infoP4"></div>
+
+    <h4 id="ay-ej">Ejemplos del PDF</h4>
+    <p class="num">48.000 € × 0,15 % = 72 € → × 2 (346 score) = 144 € → × 1,25 × 1,25 (48 % CARE, 45 % seguros) = <b>225,00 €</b></p>
+    <p class="num">71.000 € × 0,20 % = 142 € → × 2,5 (510 score) = 355 € → × 1,25 × 1,25 = <b>554,68 €</b></p>
+    <p class="ov-note">Cada paso se queda en el céntimo, sin redondear hacia arriba, como en el PDF: 554,6875 € son 554,68 €.</p>
+
+    <h4 id="ay-obj">Tu objetivo del mes</h4>
+    <p>Toca <b>Pon tu objetivo del mes</b> bajo el incentivo (o la ficha <b>Objetivos y tienda</b>) y escribe el objetivo de facturación que te han puesto. Cada mes lleva el suyo: el de noviembre no es el de octubre. Verás cuánto te falta y una barra de avance, y la app lo celebra en cuanto lo cruzas.</p>
+    <p class="ov-note">Cuenta en la Parte 4 junto con el objetivo de la tienda, que marcas en el mismo sitio. Mientras no llegues, el incentivo se calcula como si el mes acabara hoy, igual que los tramos: con tu objetivo sin cumplir y el de la tienda tampoco sale × 0,9, y en cuanto llegas sube. La línea de lo que falta para subir te dice cuánto ganas al cumplirlo.</p>
+
+    <h4 id="ay-subir">Lo que te falta para subir</h4>
+    <p>Bajo el incentivo hay una línea que va enseñando, de una en una, lo que te falta para <b>subir de tramo</b> y lo que <b>ganarías de más</b> si lo consigues. Por ejemplo "21 puntos de score · ganas +31 €" quiere decir que, con 21 puntos más, el incentivo del mes te subiría 31 € por encima de lo que tienes ahora. Se turnan solas cada pocos segundos y tocándola pasa a la siguiente.</p>
+    <p class="ov-note">Cada una supone que <b>lo demás se queda como está</b>. Y como la fórmula multiplica, hacer dos a la vez da <b>más que sumar lo que da cada una</b>: por eso aparece también la línea del rayo ⚡ con las dos juntas. Ejemplo con ese mismo mes: 4 seguros dan +69 € y 21 de score dan +31 €, pero haciendo las dos ganas +107 €, no +100 €.</p>
+    <p class="ov-note">Para poder comparar euros con puntos de score y con servicios, mide cada uno en ventas de las tuyas: si tu venta media es de 1.800 €, que te falten 3.600 € cuenta igual que vender dos seguros. El aviso de riesgo va aparte y sale además de la lista.</p>
+
+    <h4 id="ay-ritmo">Tu media diaria y el ritmo que necesitas</h4>
+    <p>La línea de abajo del incentivo abre siempre con tu <b>media diaria de facturación</b>, en cualquier mes, también en los ya cerrados. Si te has puesto un objetivo, al lado sale <b>cuánto tendrías que facturar al día</b> con los días que quedan: de un vistazo ves lo que llevas y lo que te falta. Sin objetivo, sale la proyección de cierre.</p>
+    <p class="ov-note">Cuenta solo <b>los días que trabajas</b>: en Ajustes se pone cuántos libras a la semana (2 por defecto) y la app descuenta los que no vas a estar. Si libras dos y quedan 14 días de calendario, quedan 10 tuyos, y el ritmo diario sube en consecuencia.</p>
+    <p class="ov-note">Debajo hay otro campo para los <b>festivos y las vacaciones</b> de ese mes, que se guarda mes a mes: en agosto pones los días que te vas y en septiembre vuelve a cero. Se reparten a lo largo del mes, así que ajustan tanto la media que llevas como los días que te quedan.</p>
+
+    <h4 id="ay-proy">La proyección de fin de mes</h4>
+    <p>Coge lo que llevas facturado y de score, lo divide entre los <b>días trabajados</b> del mes y lo multiplica por los que vas a trabajar en total. Con esa estimación vuelve a aplicar la fórmula entera, manteniendo tus porcentajes de attach actuales.</p>
+    <p class="ov-note">Ejemplo librando dos días: el día 10 llevas 20.000 € en 7 días currados → 2.857 €/día → 22 días de trabajo en el mes → 62.857 € estimados. Aparece a partir del séptimo día del mes, porque antes hay pocos datos y la cifra se dispara.</p>
+
+    <h4 id="ay-aporta">Lo que aporta cada venta</h4>
+    <p>Debajo del importe de cada venta aparece <b>lo que suma a tu incentivo</b>: cuánto bajaría el total del mes si esa venta no existiera.</p>
+    <p>Sorprende, porque la fórmula multiplica. Dos ventas del mismo importe pueden valer muy distinto según lleven seguro o no: en un mes de 40 ventas de 1.400 €, con un 45 % de CARE y un 32,5 % de seguros, la que lleva seguro aporta <b>+103 €</b> y la que va sin nada <b>+45 €</b>, porque quitar ese seguro te bajaría de tramo. Y si estás justo por debajo de un tramo de attach, las ventas sin servicio salen <b>en rojo y en negativo</b>: te están diciendo cuánto te cuesta a ti cada una por mantenerte en el tramo de abajo.</p>
+    <p class="ov-note">Es lo que aporta cada una por separado, así que no se pueden sumar entre ellas: sirve para comparar unas con otras.</p>
+
+    <h4 id="ay-sueltos">Ventas y sueltos</h4>
     <p>Una <b>venta</b> es la de un aparato y es lo que divide en los porcentajes de attach. Todo lo que va por su cuenta (un accesorio, un phoneCare o un Insurama sin aparato) se apunta como <b>Libre</b>: suma a tu facturación y a tu score, y <b>no cuenta como venta</b>.</p>
     <p>Pero si ese suelto es un servicio, <b>sí suma al porcentaje</b>: un phoneCare sin aparato cuenta como CARE aunque no cuente como venta. Por eso el attach puede pasar del 100 %, igual que en la hoja de la empresa.</p>
     <p>La app lo decide sola: si escribes un importe a mano o añades un producto tuyo, hay aparato y es una venta; si no, es suelto. Puedes cambiarlo con el selector y manda tu elección.</p>
 
-    <h4>Varios productos en una misma venta</h4>
+    <h4 id="ay-varios">Varios productos en una misma venta</h4>
     <p>Escribe el importe del aparato y luego ve <b>añadiendo servicios y accesorios con el buscador</b>: cada uno suma su precio y su score al total. Puedes buscar por nombre o por <b>SKU</b>.</p>
     <p>Si añades un phoneCare o un AppleCare, la app <b>marca sola</b> el CARE o el seguro de esa venta; puedes cambiarlo a mano si hace falta. Así el ticket entero queda como <b>una venta</b> y el attach cuenta 1 de 1, que es como se mide.</p>
     <p>Si vendes <b>dos aparatos</b> a la misma persona, sí son dos ventas: apunta la primera y usa <b>Duplicar</b> en el aviso de abajo.</p>
     <p>El tipo <b>Venta</b> o <b>Accesorio</b> se pone solo: si solo añades accesorios y no escribes importe, se marca como accesorio. Puedes cambiarlo cuando quieras y se respeta tu elección.</p>
     <p class="ov-note">Si te interrumpen y el móvil cierra la app, lo que estabas apuntando se recupera al volver a abrirla.</p>
 
-    <h4>Tu objetivo del mes</h4>
-    <p>Toca <b>Pon tu objetivo del mes</b> bajo el incentivo (o la ficha <b>Objetivos y tienda</b>) y escribe el objetivo de facturación que te han puesto. Cada mes lleva el suyo: el de noviembre no es el de octubre. Verás cuánto te falta y una barra de avance, y la app lo celebra en cuanto lo cruzas.</p>
-    <p class="ov-note">Cuenta en la Parte 4 junto con el objetivo de la tienda, que marcas en el mismo sitio. Mientras no llegues, el incentivo se calcula como si el mes acabara hoy, igual que los tramos: con tu objetivo sin cumplir y el de la tienda tampoco sale × 0,9, y en cuanto llegas sube. La línea de lo que falta para subir te dice cuánto ganas al cumplirlo.</p>
-
-    <h4>Lo que aporta cada venta</h4>
-    <p>Debajo del importe de cada venta aparece <b>lo que suma a tu incentivo</b>: cuánto bajaría el total del mes si esa venta no existiera.</p>
-    <p>Sorprende, porque la fórmula multiplica. Dos ventas del mismo importe pueden valer muy distinto según lleven seguro o no: en un mes de 40 ventas de 1.400 €, con un 45 % de CARE y un 32,5 % de seguros, la que lleva seguro aporta <b>+103 €</b> y la que va sin nada <b>+45 €</b>, porque quitar ese seguro te bajaría de tramo. Y si estás justo por debajo de un tramo de attach, las ventas sin servicio salen <b>en rojo y en negativo</b>: te están diciendo cuánto te cuesta a ti cada una por mantenerte en el tramo de abajo.</p>
-    <p class="ov-note">Es lo que aporta cada una por separado, así que no se pueden sumar entre ellas: sirve para comparar unas con otras.</p>
-
-    <h4>Tus propios productos</h4>
-    <p>Los móviles, Macs y iPads no vienen en el catálogo de la empresa. Búscalos por su nombre y, cuando no aparezcan, toca <b>Crear</b>: guardas el importe y el score una vez y ya salen siempre en el buscador con la etiqueta <b>TUYO</b>. Se borran desde Ajustes.</p>
-
-    <h4>Lo de siempre</h4>
-    <p>Cuando repites dos veces la misma combinación de productos, la app la aprende sola y te la ofrece al abrir el buscador con la etiqueta <b>LO DE SIEMPRE</b>. Un toque y añade todos esos productos de golpe.</p>
-
-    <h4>El IVA</h4>
-    <p>En el buscador y en el ticket ves el <b>precio real</b>, el que paga el cliente. A facturación va <b>sin IVA</b>, que es como lo cuenta la empresa, y debajo del importe te dice siempre cuánto se va a registrar.</p>
-    <p class="ov-note">Los seguros (AppleCare, Insurama) no llevan IVA, así que esos cuentan enteros. Ejemplo: iPhone de 1.319 € + phoneCare de 59,99 € + AppleCare de 169 € = 1.547,99 € que cobras, y se registran 1.308,66 €. El porcentaje se cambia en Ajustes (0 lo desactiva).</p>
-
-    <h4>Cambiar el precio de tus productos</h4>
-    <p>Los precios se mueven. En el buscador, tus productos llevan un <b>✎</b> a la derecha: tocándolo se abre para cambiar precio, score o SKU, y se guarda para siempre. Tocando el resto de la fila se añade a la venta, como siempre. También se llega desde <b>Ajustes → Mis productos</b>.</p>
-    <p class="ov-note">Solo tus productos: los del catálogo de la empresa no se tocan.</p>
-
-    <h4>Varias unidades en la misma venta</h4>
+    <h4 id="ay-uds">Varias unidades en la misma venta</h4>
     <p>No hace falta partir una factura en varios apuntes. Si el cliente se lleva <b>dos iPhone</b>, o un iPhone y un iPad, añade los dos productos al mismo ticket y cuentan como <b>dos unidades centrales</b> para los porcentajes. Lo mismo con los servicios: dos phoneCare en la misma factura cuentan como <b>dos CARE</b>.</p>
     <p class="ov-note">Se ve mientras lo montas: lo repetido se junta en una fila con su ×2, el título pone "2 unidades centrales", el botón "Venta ×2" y el de CARE "✓ CARE ×2". La ✕ de una fila agrupada quita uno cada vez. En la lista, la venta lleva su etiqueta. Los accesorios y las fundas no son unidades centrales: suman importe y score, pero no tocan el divisor.</p>
 
-    <h4>Lo que te falta para subir</h4>
-    <p>Bajo el incentivo hay una línea que va enseñando, de una en una, lo que te falta para <b>subir de tramo</b> y lo que <b>ganarías de más</b> si lo consigues. Por ejemplo "21 puntos de score · ganas +31 €" quiere decir que, con 21 puntos más, el incentivo del mes te subiría 31 € por encima de lo que tienes ahora. Se turnan solas cada pocos segundos y tocándola pasa a la siguiente.</p>
-    <p class="ov-note">Cada una supone que <b>lo demás se queda como está</b>. Y como la fórmula multiplica, hacer dos a la vez da <b>más que sumar lo que da cada una</b>: por eso aparece también la línea del rayo ⚡ con las dos juntas. Ejemplo con ese mismo mes: 4 seguros dan +69 € y 21 de score dan +31 €, pero haciendo las dos ganas +107 €, no +100 €.</p>
-    <p class="ov-note">Para poder comparar euros con puntos de score y con servicios, mide cada uno en ventas de las tuyas: si tu venta media es de 1.800 €, que te falten 3.600 € cuenta igual que vender dos seguros. El aviso de riesgo va aparte y sale además de la lista.</p>
+    <h4 id="ay-iva">El IVA</h4>
+    <p>En el buscador y en el ticket ves el <b>precio real</b>, el que paga el cliente. A facturación va <b>sin IVA</b>, que es como lo cuenta la empresa, y debajo del importe te dice siempre cuánto se va a registrar.</p>
+    <p class="ov-note">Los seguros (AppleCare, Insurama) no llevan IVA, así que esos cuentan enteros. Ejemplo: iPhone de 1.319 € + phoneCare de 59,99 € + AppleCare de 169 € = 1.547,99 € que cobras, y se registran 1.308,66 €. El porcentaje se cambia en Ajustes (0 lo desactiva).</p>
 
-    <h4>Tu media diaria y el ritmo que necesitas</h4>
-    <p>La línea de abajo del incentivo abre siempre con tu <b>media diaria de facturación</b>, en cualquier mes, también en los ya cerrados. Si te has puesto un objetivo, al lado sale <b>cuánto tendrías que facturar al día</b> con los días que quedan: de un vistazo ves lo que llevas y lo que te falta. Sin objetivo, sale la proyección de cierre.</p>
-    <p class="ov-note">Cuenta solo <b>los días que trabajas</b>: en Ajustes se pone cuántos libras a la semana (2 por defecto) y la app descuenta los que no vas a estar. Si libras dos y quedan 14 días de calendario, quedan 10 tuyos, y el ritmo diario sube en consecuencia.</p>
-    <p class="ov-note">Debajo hay otro campo para los <b>festivos y las vacaciones</b> de ese mes, que se guarda mes a mes: en agosto pones los días que te vas y en septiembre vuelve a cero. Se reparten a lo largo del mes, así que ajustan tanto la media que llevas como los días que te quedan.</p>
+    <h4 id="ay-propios">Tus propios productos</h4>
+    <p>Los móviles, Macs y iPads no vienen en el catálogo de la empresa. Búscalos por su nombre y, cuando no aparezcan, toca <b>Crear</b>: guardas el importe y el score una vez y ya salen siempre en el buscador con la etiqueta <b>TUYO</b>. Se borran desde Ajustes.</p>
 
-    <h4>Las ventas que se te escaparon</h4>
+    <h4 id="ay-precios">Cambiar el precio de tus productos</h4>
+    <p>Los precios se mueven. En el buscador, tus productos llevan un <b>✎</b> a la derecha: tocándolo se abre para cambiar precio, score o SKU, y se guarda para siempre. Tocando el resto de la fila se añade a la venta, como siempre. También se llega desde <b>Ajustes → Mis productos</b>.</p>
+    <p class="ov-note">Solo tus productos: los del catálogo de la empresa no se tocan.</p>
+
+    <h4 id="ay-siempre">Lo de siempre</h4>
+    <p>Cuando repites dos veces la misma combinación de productos, la app la aprende sola y te la ofrece al abrir el buscador con la etiqueta <b>LO DE SIEMPRE</b>. Un toque y añade todos esos productos de golpe.</p>
+
+    <h4 id="ay-escapadas">Las ventas que se te escaparon</h4>
     <p>Al desplegar las ventas del mes hay un filtro <b>Se escaparon</b>: las que salieron sin CARE y sin seguro. Son las que te están frenando el attach, y al verlas juntas se detecta el patrón.</p>
 
-    <h4>Cómo vas respecto al mes pasado</h4>
+    <h4 id="ay-mespasado">Cómo vas respecto al mes pasado</h4>
     <p>Sobre la gráfica de evolución aparece si vas mejor o peor que el mes anterior. La comparación es justa: coge el mes pasado <b>hasta el mismo día</b> en el que estás hoy, no el mes entero.</p>
 
-    <h4>La proyección de fin de mes</h4>
-    <p>Coge lo que llevas facturado y de score, lo divide entre los <b>días trabajados</b> del mes y lo multiplica por los que vas a trabajar en total. Con esa estimación vuelve a aplicar la fórmula entera, manteniendo tus porcentajes de attach actuales.</p>
-    <p class="ov-note">Ejemplo librando dos días: el día 10 llevas 20.000 € en 7 días currados → 2.857 €/día → 22 días de trabajo en el mes → 62.857 € estimados. Aparece a partir del séptimo día del mes, porque antes hay pocos datos y la cifra se dispara.</p>
-
-    <h4>Plus por responsabilidad</h4>
+    <h4 id="ay-plus">Plus por responsabilidad</h4>
     <p>Si en la tienda tienes una responsabilidad que te paga un plus, ponlo en <b>Ajustes → Plus por responsabilidad</b> y se suma al incentivo de ese mes. Aparece como una pieza más del desglose, con un <b>+</b> delante en vez de un ×, porque se suma al final: no multiplica ni depende de los tramos.</p>
     <p class="ov-note">Cambia de un mes a otro, así que se guarda mes a mes: el de noviembre no es el de octubre, y al abrir un mes nuevo Ajustes te ofrece el del anterior de un toque. Como se suma al final, no cambia lo que aporta cada venta ni lo que ganarías subiendo de tramo: esas cifras son diferencias dentro del mes y el plus se va en la resta.</p>
 
-    <h4>Parte 4 · Multiplicadores colectivos</h4>
-    <p>Cuatro multiplicadores más sobre el resultado de las tres primeras partes, según el trabajo de toda la tienda y tus objetivos. Los datos se ponen cada mes en la ficha <b>Objetivos y tienda</b>, y los puedes cambiar cuando llegue el dato definitivo. Lo que no pongas cuenta × 1.</p>
-    <div id="infoP4"></div>
+    <h4 id="ay-cobrado">Lo que cobraste</h4>
+    <p>En un mes ya cerrado, bajo el incentivo sale <b>¿Cuánto cobraste?</b>: apunta lo que puso la nómina y verás si la app acertó y por cuánto. No cambia ningún cálculo. La gráfica y el total del año usan lo cobrado en los meses que lo tengan, marcado con ✓.</p>
 
-    <h4>Ejemplos del PDF</h4>
-    <p class="num">48.000 € × 0,15 % = 72 € → × 2 (346 score) = 144 € → × 1,25 × 1,25 (48 % CARE, 45 % seguros) = <b>225,00 €</b></p>
-    <p class="num">71.000 € × 0,20 % = 142 € → × 2,5 (510 score) = 355 € → × 1,25 × 1,25 = <b>554,68 €</b></p>
-    <p class="ov-note">Cada paso se queda en el céntimo, sin redondear hacia arriba, como en el PDF: 554,6875 € son 554,68 €.</p>
+    <h4 id="ay-equipo">Datos de la tienda, con el equipo</h4>
+    <p>Reseñas, telefonía, SVT y el objetivo de la tienda son los mismos para todo el equipo. En <b>Objetivos y tienda</b>, uno toca <b>Compartir datos de la tienda</b> y lo manda por WhatsApp; los demás copian el mensaje y tocan <b>Pegar de un compañero</b>, y se rellena solo. Tu objetivo no viaja.</p>
+
+    <h4 id="ay-copia">Tu copia de seguridad</h4>
+    <p>Tus ventas solo están en este móvil. <b>Guardar copia</b>, abajo del todo, te deja mandártela por WhatsApp o correo, o guardarla en iCloud, y la app te lo recuerda cada dos semanas. Si cambias de móvil, o pasas de Safari a la app instalada, la recuperas con <b>Importar</b>.</p>
   </div>
   <button class="mclose" onclick="dlgInfo.close()">Entendido</button>
 </dialog>
@@ -984,6 +1014,19 @@
   </div>
 </dialog>
 
+<dialog id="dlgCobrado">
+  <div class="mbody">
+    <h3>Lo que cobraste</h3>
+    <p class="sub" id="cobMes"></p>
+    <div class="ov-field"><label for="cobInput">Incentivo en la nómina (€)</label><input id="cobInput" type="text" inputmode="decimal" placeholder="—" class="ancho"></div>
+    <p class="ov-note" id="cobNota"></p>
+  </div>
+  <div class="askrow">
+    <button class="mclose" id="cobCancelar">Cancelar</button>
+    <button class="mclose yes" id="cobGuardar">Guardar</button>
+  </div>
+</dialog>
+
 <dialog id="dlgMeta">
   <div class="mbody">
     <h3>Objetivos y tienda</h3>
@@ -1042,12 +1085,15 @@
     <h3>Novedades</h3>
     <p class="sub">Lo que ha cambiado en la app desde la última vez.</p>
     <ul class="nov">
-      <li><span>🧮</span><div><b>La fórmula piloto.</b> Desde octubre, con las tablas del PDF. Los meses de antes siguen con la del email, que es la que se cobró.</div></li>
-      <li><span>🎯</span><div><b>Tu objetivo del mes y los datos de la tienda.</b> Reseñas, telefonía y SVT, en la ficha <b>Objetivos y tienda</b>. Cuentan en el incentivo.</div></li>
-      <li><span>🤝</span><div><b>Datos de la tienda, compartidos.</b> Uno los manda por WhatsApp y los demás los pegan. Tu objetivo no se comparte.</div></li>
-      <li><span>💶</span><div><b>El plus por responsabilidad, mes a mes.</b> En Ajustes, cada mes el suyo.</div></li>
-      <li><span>💾</span><div><b>Copia de seguridad en un toque.</b> <b>Guardar copia</b>, abajo del todo, te la deja mandar por WhatsApp o correo, o guardarla en iCloud.</div></li>
-      <li><span>📊</span><div><b>Más fácil de leer.</b> La lista de ventas es más compacta y la gráfica enseña adónde llegas a fin de mes.</div></li>
+      <li data-v="2026-11b"><span>💵</span><div><b>Lo que cobraste.</b> En un mes cerrado, apunta lo que puso la nómina y verás si la app acertó. La gráfica y el total del año lo usan.</div></li>
+      <li data-v="2026-11b"><span>📅</span><div><b>Ventas olvidadas, en su mes.</b> Si estás en un mes pasado, la venta que apuntes ya lleva fecha de ese mes.</div></li>
+      <li data-v="2026-11b"><span>🔄</span><div><b>Siempre al día.</b> Si la app lleva días abierta y hay una versión nueva, te avisa arriba para actualizar.</div></li>
+      <li data-v="2026-11"><span>🧮</span><div><b>La fórmula piloto.</b> Desde octubre, con las tablas del PDF. Los meses de antes siguen con la del email, que es la que se cobró.</div></li>
+      <li data-v="2026-11"><span>🎯</span><div><b>Tu objetivo del mes y los datos de la tienda.</b> Reseñas, telefonía y SVT, en la ficha <b>Objetivos y tienda</b>. Cuentan en el incentivo.</div></li>
+      <li data-v="2026-11"><span>🤝</span><div><b>Datos de la tienda, compartidos.</b> Uno los manda por WhatsApp y los demás los pegan. Tu objetivo no se comparte.</div></li>
+      <li data-v="2026-11"><span>💶</span><div><b>El plus por responsabilidad, mes a mes.</b> En Ajustes, cada mes el suyo.</div></li>
+      <li data-v="2026-11"><span>💾</span><div><b>Copia de seguridad en un toque.</b> <b>Guardar copia</b>, abajo del todo, te la deja mandar por WhatsApp o correo, o guardarla en iCloud.</div></li>
+      <li data-v="2026-11"><span>📊</span><div><b>Más fácil de leer.</b> La lista de ventas es más compacta y la gráfica enseña adónde llegas a fin de mes.</div></li>
     </ul>
   </div>
   <div class="askrow">
@@ -1072,6 +1118,8 @@
 <script>
 (function(){
   "use strict";
+  // Huella del código de esta página, para saber si la publicada es otra (buscarVersion)
+  const HUELLA_TXT=document.currentScript?document.currentScript.textContent:"";
 
   /* ===== Fórmula (según el PDF "Fórmula piloto comerciales") =====
      Los valores son editables desde Ajustes por si la empresa cambia las tablas.
@@ -1257,7 +1305,9 @@
   }
   function uid(){ return (crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2)); }
 
-  const now=new Date();
+  // El día de hoy. No es fijo: la app instalada se queda abierta en segundo plano
+  // días enteros, y al volver a ella se pone al día (alVolver)
+  let now=new Date();
   let view={y:now.getFullYear(), m:now.getMonth()}; // m: 0-11
   let editingId=null;
   let lastAddedId=null;
@@ -1570,11 +1620,14 @@
         +(extra.length?'<div class="cextra">'+extra.join("")+"</div>":"");
 
     pintarMeta(c);
+    pintarCobrado(c);
     pintarP4(c);
 
     // El riesgo de caer de tramo va aparte de la lista de movimientos: son
     // dos cosas distintas y las dos interesan a la vez
-    const risk=riesgo(c);
+    // En un mes cerrado ya no hay próxima venta: ni riesgo ni movimientos
+    const cerrado=mesCerrado(view.y,view.m);
+    const risk=cerrado?null:riesgo(c);
     let tipHtml="";
     if(risk){
       tipHtml = risk.m===0
@@ -1587,7 +1640,7 @@
     $("tip").hidden=!tipHtml;
 
     // Lo que te falta para subir, una opción cada vez y turnándose sola
-    ciclarPalancas(palancas(c));
+    ciclarPalancas(cerrado?[]:palancas(c));
 
     // Media diaria y proyección a fin de mes
     const rm=ritmoMes(c,view.y,view.m);
@@ -1615,9 +1668,10 @@
     setLvl("lvlFact",fmtTasa.format(c.tF.pct)+" %",!nextF?"top":(c.tF.pct>0?"":"low"));
     setSteps("stFact",LF.length,c.tF.nivel,!nextF);
     if(nextF&&c.tF.hasta!=null){
-      $("hFact").innerHTML="Te faltan <b>"+fmtEUR0.format(Math.max(0,c.tF.hasta+1-c.fact))+"</b> para el "+fmtTasa.format(nextF.pct)+"&nbsp;%";
+      const f="<b>"+fmtEUR0.format(Math.max(0,c.tF.hasta+1-c.fact))+"</b>";
+      $("hFact").innerHTML=(cerrado?"Te quedaste a "+f+" del ":"Te faltan "+f+" para el ")+fmtTasa.format(nextF.pct)+"&nbsp;%";
     } else {
-      $("hFact").textContent="¡Estás en el tramo más alto!";
+      $("hFact").textContent=cerrado?"Acabó en el tramo más alto":"¡Estás en el tramo más alto!";
     }
 
     // Score
@@ -1628,15 +1682,16 @@
     setLvl("lvlScore","× "+fmtMult.format(c.tS.mult),!nextS?"top":(c.tS.mult>1?"":"low"));
     setSteps("stScore",LS.length,c.tS.nivel,!nextS);
     if(nextS&&c.tS.hasta!=null){
-      $("hScore").innerHTML="Te faltan <b>"+fmtNum.format(c.tS.hasta+1-c.score)+"</b> puntos para ×&nbsp;"+fmtMult.format(nextS.mult);
+      const f="<b>"+fmtNum.format(c.tS.hasta+1-c.score)+"</b>";
+      $("hScore").innerHTML=(cerrado?"Te quedaste a "+f+" puntos del ":"Te faltan "+f+" puntos para ")+"×&nbsp;"+fmtMult.format(nextS.mult);
     } else {
-      $("hScore").textContent="¡Estás en el tramo más alto!";
+      $("hScore").textContent=cerrado?"Acabó en el tramo más alto":"¡Estás en el tramo más alto!";
     }
 
     // Attach
     const ucMano=c.ov.nAt!=null;
-    renderAttach("Care",c.pctCare,c.autoCare,c.ov.care!=null,c.nCare,c.nAt,c.mCare,c.nAcc,c.ov.nCare!=null||ucMano,c.F);
-    renderAttach("Seg",c.pctSeg,c.autoSeg,c.ov.seg!=null,c.nSeg,c.nAt,c.mSeg,c.nAcc,c.ov.nSeg!=null||ucMano,c.F);
+    renderAttach("Care",c.pctCare,c.autoCare,c.ov.care!=null,c.nCare,c.nAt,c.mCare,c.nAcc,c.ov.nCare!=null||ucMano,c.F,cerrado);
+    renderAttach("Seg",c.pctSeg,c.autoSeg,c.ov.seg!=null,c.nSeg,c.nAt,c.mSeg,c.nAcc,c.ov.nSeg!=null||ucMano,c.F,cerrado);
 
     // Lista
     // En el mes en curso interesa saber qué llevas HOY sin tener que desplegar
@@ -1650,9 +1705,17 @@
     $("demoBar").hidden=!state.ventas.some(x=>x.demo);
 
     // Total estimado del año en vista
-    let ySum=0,yMonths=0;
-    for(let m=0;m<12;m++){ const cm=computeMonth(view.y,m); if(cm.n){ ySum+=cm.total; yMonths++; } }
-    $("yearTotal").textContent = yMonths>1 ? "Total estimado "+view.y+": "+fmtEUR.format(ySum) : "";
+    // Los meses con lo cobrado apuntado cuentan con eso; los demás, con lo estimado
+    let ySum=0,yMonths=0,yReales=0;
+    for(let m=0;m<12;m++){
+      const cm=computeMonth(view.y,m), real=cobradoDe(cm.mk)!=null;
+      if(cm.n||real){ ySum+=valorMes(cm); yMonths++; if(real) yReales++; }
+    }
+    $("yearTotal").textContent = yMonths>1
+      ? (yReales?"Total "+view.y+": "+fmtEUR.format(round2(ySum))+" · "+(yReales===yMonths?"todo cobrado"
+          :yReales+(yReales===1?" mes con lo cobrado":" meses con lo cobrado")+", el resto estimado")
+        :"Total estimado "+view.y+": "+fmtEUR.format(ySum))
+      : "";
 
     renderTrend();
   }
@@ -1727,7 +1790,8 @@
       const r=(x.y===now.getFullYear()&&x.m===now.getMonth())?ritmoMes(x.c,x.y,x.m):null;
       x.cierre=r&&r.cierre!=null&&r.cierre>x.c.total+0.5?r.cierre:null;
     });
-    const max=Math.max(...months.map(x=>Math.max(x.c.total,x.cierre||0)),1);
+    months.forEach(x=>{ x.real=cobradoDe(x.c.mk)!=null; x.valor=valorMes(x.c); });
+    const max=Math.max(...months.map(x=>Math.max(x.valor,x.cierre||0)),1);
     // En el mes actual se compara con el anterior a estas alturas; si no, el rango
     const cmp=compararMesAnterior(computeMonth(view.y,view.m));
     const sub=$("trendSub");
@@ -1742,15 +1806,15 @@
           +" – "+new Date(view.y,view.m,1).toLocaleDateString("es-ES",{month:"short",year:"2-digit"}).replace(".","");
     }
     $("trend").innerHTML=months.map(x=>{
-      const h=x.c.total>0?Math.max(4,x.c.total/max*68):3;
+      const h=x.valor>0?Math.max(4,x.valor/max*68):3;
       const isNow=x.y===view.y&&x.m===view.m;
       const barra=x.cierre
         ? '<span class="tghost" style="height:'+Math.max(h,x.cierre/max*68)+'px"><span class="tbar" style="height:'+h+'px"></span></span>'
         : '<span class="tbar" style="height:'+h+'px"></span>';
-      return '<button class="tcol'+(isNow?" now":"")+(x.c.n?"":" empty")+(x.cierre?" proy":"")+'" data-y="'+x.y+'" data-m="'+x.m+'"'
-        +' aria-label="'+monthName(x.y,x.m)+": "+fmtEUR.format(x.c.total)+(x.cierre?", a este ritmo unos "+fmtEUR0.format(x.cierre)+" al cierre":"")+'">'
+      return '<button class="tcol'+(isNow?" now":"")+(x.c.n||x.real?"":" empty")+(x.cierre?" proy":"")+(x.real?" real":"")+'" data-y="'+x.y+'" data-m="'+x.m+'"'
+        +' aria-label="'+monthName(x.y,x.m)+": "+fmtEUR.format(x.valor)+(x.real?" cobrados":"")+(x.cierre?", a este ritmo unos "+fmtEUR0.format(x.cierre)+" al cierre":"")+'">'
         +'<span class="tval">'+(x.cierre?'<span class="tproy">~'+fmtEUR0.format(x.cierre)+"</span>":"")
-        +(x.c.total>0?fmtEUR0.format(x.c.total):"")+"</span>"
+        +(x.valor>0||x.real?(x.real?'<span class="treal">✓</span>':"")+fmtEUR0.format(x.valor):"")+"</span>"
         +barra
         +'<span class="tlbl">'+new Date(x.y,x.m,1).toLocaleDateString("es-ES",{month:"short"}).replace(".","")+"</span>"
         +"</button>";
@@ -2077,6 +2141,7 @@
   $("btnMeta").onclick=abrirP4;
   $("editP4").onclick=e=>{ e.stopPropagation(); abrirP4(); };
   $("tileP4").onclick=abrirP4;
+  $("tileP4").addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); abrirP4(); } });
   $("p4Tienda").onclick=e=>{
     const b=e.target.closest("button"); if(!b) return;
     p4Tienda=b.dataset.v==="1"?true:(b.dataset.v==="0"?false:null);
@@ -2101,6 +2166,53 @@
     if(p4Del) state.delegacion=p4Del;
     save(); document.getElementById("dlgMeta").close(); render();
     toast(Object.keys(p4).length?"Datos de "+monthName(view.y,view.m).split(" ")[0].toLowerCase()+" guardados ✓":"Datos del mes quitados");
+  };
+
+  /* ===== Lo que cobraste de verdad ===== */
+  // En un mes cerrado se puede apuntar lo que salió en la nómina, para ver si la
+  // app acierta. Solo compara: no cambia ningún cálculo. Puede ser 0.
+  function cobradoDe(mk){
+    const o=((state.overrides||{})[mk]||{}).cobrado;
+    if(o==null||o==="") return null;
+    const v=Number(o);
+    return (isFinite(v)&&v>=0)?round2(v):null;
+  }
+  // Lo que vale un mes en la gráfica y en el total del año: lo cobrado si está
+  // apuntado y, si no, lo que calcula la app
+  const valorMes=c=>{ const v=cobradoDe(c.mk); return v!=null?v:c.total; };
+  function pintarCobrado(c){
+    const b=$("btnCobrado"), t=$("cobradoTxt"), cob=cobradoDe(c.mk);
+    b.hidden=!(mesCerrado(view.y,view.m)&&(c.n>0||c.total>0||cob!=null));
+    if(b.hidden) return;
+    if(cob==null){ t.className="mtxt"; t.textContent="＋ ¿Cuánto cobraste? Apúntalo para comparar"; return; }
+    const dif=round2(cob-c.total), igual=Math.abs(dif)<0.01;
+    t.className="mtxt"+(igual?" hecho":"");
+    t.innerHTML="Cobraste <b>"+fmtEUR.format(cob)+"</b>"+(igual?" · justo lo que calculó la app ✓"
+      :", <b>"+fmtEUR.format(Math.abs(dif))+(dif>0?" más":" menos")+"</b> de lo que calculó la app ("+fmtEUR.format(c.total)+")");
+  }
+  function pintarCobNota(){
+    const c=computeMonth(view.y,view.m), v=parseDec($("cobInput").value);
+    let txt="La app calculó "+fmtEUR.format(c.total)+(c.plus>0?", con "+fmtEUR0.format(c.plus)+" de plus":"")+".";
+    if(!isNaN(v)){ const d=round2(v-c.total); txt+=Math.abs(d)<0.01?" Coincide ✓":" Cobraste "+fmtEUR.format(Math.abs(d))+(d>0?" más.":" menos."); }
+    $("cobNota").textContent=txt;
+  }
+  $("btnCobrado").onclick=()=>{
+    const cob=cobradoDe(monthKey(view.y,view.m));
+    $("cobMes").textContent=monthName(view.y,view.m)+". Solo sirve para comparar con lo que calculó la app: no cambia ningún cálculo. Vacío, se quita.";
+    $("cobInput").value=cob==null?"":String(cob).replace(".",",");
+    pintarCobNota();
+    document.getElementById("dlgCobrado").showModal();
+  };
+  $("cobInput").addEventListener("input",pintarCobNota);
+  $("cobInput").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); $("cobGuardar").click(); } });
+  $("cobCancelar").onclick=()=>document.getElementById("dlgCobrado").close();
+  $("cobGuardar").onclick=()=>{
+    const mk=monthKey(view.y,view.m), v=parseDec($("cobInput").value);
+    const o=state.overrides[mk]=state.overrides[mk]||{};
+    if(isNaN(v)||v<0) delete o.cobrado; else o.cobrado=Math.round(v*100)/100;
+    if(!Object.keys(o).length) delete state.overrides[mk];
+    save(); document.getElementById("dlgCobrado").close(); render();
+    toast(o.cobrado!=null?"Apuntado ✓":"Quitado");
   };
 
   // La ficha de la Parte 4: un chip por multiplicador y una línea de objetivos
@@ -2357,8 +2469,10 @@
     levTimer=setInterval(pasarLev,4500);
   };
 
-  function renderAttach(key,pct,auto,isManual,nOk,n,mult,nAcc,nManual,F){
+  function renderAttach(key,pct,auto,isManual,nOk,n,mult,nAcc,nManual,F,cerrado){
     const v=$("v"+key), hint=$("h"+key), cnt=$("c"+key);
+    // Sin esto, un aviso en rojo de otro mes se quedaba pegado a "Sin ventas"
+    hint.className="hint";
     const T=tramosAt(key==="Care"?"care":"seg",F), N=T.length, alto=T[N-1];
     // Con el número escrito a mano no hay nada congelado (las ventas nuevas
     // siguen contando), así que basta con marcar el lápiz
@@ -2369,7 +2483,7 @@
       // Sin ninguna venta todavía no hay tramo que enseñar: el × 0,25 sería un castigo de mentira
       setLvl("lvl"+key,nAcc?"× "+fmtMult.format(T[0].mult):"—","low");
       setSteps("st"+key,N,0,false);
-      hint.textContent=nAcc?"Solo sueltos este mes":"Sin ventas todavía";
+      hint.textContent=nAcc?"Solo sueltos este mes":(cerrado?"Sin ventas este mes":"Sin ventas todavía");
       return;
     }
     if(!isFinite(pct)){
@@ -2379,7 +2493,7 @@
       cnt.textContent=svc+" suelto"+(nOk===1?"":"s");
       setLvl("lvl"+key,"× "+fmtMult.format(alto.mult),"top");
       setSteps("st"+key,N,N,true);
-      hint.textContent="Aún sin ventas de aparato";
+      hint.textContent=cerrado?"Sin ventas de aparato":"Aún sin ventas de aparato";
       return;
     }
     v.firstChild.textContent=fmtPct.format(pct)+" % ";
@@ -2395,6 +2509,13 @@
     // "× 0,75" y "sin CARE" no se parten al final de la línea
     const xNb=m=>"×&nbsp;"+fmtMult.format(m);
     const subir=falta!=null?"Con <b>"+nombre(falta)+"</b> más, "+xNb(sig.mult):"";
+    // Un mes cerrado no tiene margen ni próxima venta: se dice dónde acabó
+    if(cerrado){
+      hint.innerHTML=top?"Acabó en el tramo alto"
+        :(falta!=null?"Te quedaste a <b>"+nombre(falta)+"</b> del "+xNb(sig.mult)
+          :"Te quedaste a <b>"+fmtPct.format(sig.desde-pct)+"&nbsp;pts</b> del "+xNb(sig.mult));
+      return;
+    }
     if(paso===0&&sig){
       hint.innerHTML=subir||"A <b>"+fmtPct.format(sig.desde-pct)+"&nbsp;pts</b> del "+xNb(sig.mult);
       return;
@@ -2428,13 +2549,19 @@
     return Math.round((c.total-sin)*100)/100;
   }
 
+  // La app abierta desde la pantalla de inicio, no desde Safari
+  const enApp=()=>window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
   function renderList(c){
     const box=$("salesList");
     if(!c.n){
       box.innerHTML='<div class="empty"><div class="eicon">€</div><b>Sin ventas este mes</b>'
         +'Apunta tu primera venta con el formulario de arriba.'
-        +'<button type="button" class="verej" id="verEjemplo">Ver cómo funciona con un ejemplo</button></div>';
+        +'<button type="button" class="verej" id="verEjemplo">Ver cómo funciona con un ejemplo</button>'
+        // Recién instalada y vacía: lo normal es que las ventas estén en Safari
+        +(enApp()&&!state.ventas.length?'<button type="button" class="verej" id="importarSafari">¿Tenías ventas en Safari? Importa tu copia</button>':"")
+        +"</div>";
       const ve=$("verEjemplo"); if(ve) ve.onclick=cargarEjemplo;
+      const is=$("importarSafari"); if(is) is.onclick=()=>$("btnImport").click();
       return;
     }
     // Las que salieron sin CARE ni seguro: donde se escapa el attach
@@ -2524,6 +2651,16 @@
   $("segVenta").onclick=()=>{ esAcc=false; tipoManual=true; refreshTogs(); guardarBorrador(); };
   $("segAcc").onclick=()=>{ esAcc=true; tipoManual=true; togCare=false; togSeg=false; refreshTogs(); guardarBorrador(); };
 
+  const isoDe=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  // La fecha con la que se abre el formulario: hoy en el mes en curso. En un mes
+  // pasado, su último día, para que una venta olvidada caiga en su mes y no en
+  // el de hoy; en uno futuro, su primer día.
+  function fechaPorDefecto(){
+    const hoy=new Date();
+    if(view.y===hoy.getFullYear()&&view.m===hoy.getMonth()) return todayISO();
+    const pasado=view.y<hoy.getFullYear()||(view.y===hoy.getFullYear()&&view.m<hoy.getMonth());
+    return isoDe(pasado?new Date(view.y,view.m+1,0):new Date(view.y,view.m,1));
+  }
   function refreshDateChip(){
     const v=$("fDate").value||todayISO();
     const isToday=v===todayISO();
@@ -2538,7 +2675,7 @@
     lineas=[]; $("fAmount").dataset.base=0; $("fScore").dataset.base=0; pintarLineas(); pintarNeto();
     $("notaRow").hidden=true; $("btnNota").hidden=false;
     try{ localStorage.removeItem(DRAFT); }catch(e){}
-    $("fDate").value=todayISO();
+    $("fDate").value=fechaPorDefecto();
     togCare=false; togSeg=false; esAcc=false; careManual=false; segManual=false; tipoManual=false;
     refreshTogs(); refreshDateChip();
     $("formTitle").textContent="Nueva venta";
@@ -3144,7 +3281,8 @@
       +(c.pctCare!=null?" · CARE "+fmtPct.format(c.pctCare)+"%":"")
       +(c.pctSeg!=null?" · Seguros "+fmtPct.format(c.pctSeg)+"%":"")
       +(p4.length?" · Tienda: "+p4.join(", "):"")
-      +" · Incentivo estimado: "+fmtEUR.format(c.total);
+      +" · Incentivo estimado: "+fmtEUR.format(c.total)
+      +(cobradoDe(c.mk)!=null?" · Cobrado: "+fmtEUR.format(cobradoDe(c.mk)):"");
     compartirTexto(txt,"Resumen copiado ✓");
   };
 
@@ -3291,6 +3429,12 @@
     $("infoSeg").innerHTML='<tr><th>Tramo</th><th>Seguros</th><th>Mult.</th></tr>'+filasAt(F.seg);
   }
   $("btnInfo").onclick=()=>{ fillInfoTables(); document.getElementById("dlgInfo").showModal(); };
+  // El índice lleva a cada sección sin cambiar la dirección de la página
+  document.querySelector("#dlgInfo .indice").addEventListener("click",e=>{
+    const b=e.target.closest("[data-ir]"); if(!b) return;
+    const h=document.getElementById(b.dataset.ir);
+    if(h) h.scrollIntoView({block:"start",behavior:reducedMotion()?"auto":"smooth"});
+  });
 
   $("btnExport").onclick=async ()=>{
     const json=JSON.stringify(state,null,2), nombre="incentivos-"+todayISO()+".json";
@@ -3373,7 +3517,7 @@
       // apuntes tuyos: se quedan
       const o=state.overrides[mk]||{}, queda={};
       if(o.p4&&!o.p4.demo) queda.p4=o.p4;
-      ["plus","fuera"].forEach(k=>{ if(o[k]!=null) queda[k]=o[k]; });
+      ["plus","fuera","cobrado"].forEach(k=>{ if(o[k]!=null) queda[k]=o[k]; });
       delete state.overrides[mk];
       if(Object.keys(queda).length) state.overrides[mk]=queda;
       save(); resetForm(); render();
@@ -3396,11 +3540,13 @@
   /* ===== Seguridad de los datos =====
      Safari borra el almacenamiento de una web tras varios días sin visitarla.
      Instalada en la pantalla de inicio eso no ocurre, así que lo recordamos. */
-  const standalone = window.navigator.standalone===true
-    || matchMedia("(display-mode: standalone)").matches;
+  const standalone = enApp();
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
   if(!standalone && isIOS && localStorage.getItem("incentivos:tip")!=="off"){
     $("installTip").hidden=false;
+    // Safari y la app instalada no comparten datos: quien ya tiene ventas aquí
+    // tiene que llevárselas con una copia
+    $("installCopia").hidden=!state.ventas.length;
   }
   $("installClose").onclick=()=>{
     $("installTip").hidden=true;
@@ -3416,10 +3562,69 @@
     if(days>14) toast("Guarda una copia de tus ventas","Guardar",()=>$("btnExport").click(),8000);
   },9000);
 
+  /* ===== Al volver a la app ===== */
+  // En el iPhone la app instalada se queda abierta en segundo plano días enteros.
+  // Al volver puede ser otro día, u otro mes: se pone al día sin perder lo que
+  // estuvieras apuntando.
+  let diaVisto=todayISO();
+  function alVolver(){
+    if(document.visibilityState==="hidden") return;
+    const hoy=todayISO();
+    if(hoy!==diaVisto){
+      const antes={y:now.getFullYear(),m:now.getMonth()}, fechaAntes=diaVisto;
+      now=new Date(); diaVisto=hoy;
+      // Si estabas en el mes en curso, sigues en el mes en curso aunque haya cambiado
+      if((now.getFullYear()!==antes.y||now.getMonth()!==antes.m)&&view.y===antes.y&&view.m===antes.m){
+        view={y:now.getFullYear(),m:now.getMonth()}; verTodas=false;
+      }
+      // La fecha del formulario era el "hoy" de entonces: pasa a la de ahora.
+      // Si habías elegido otra, o estás editando una venta, se respeta.
+      if(!editingId&&$("fDate").value===fechaAntes) $("fDate").value=fechaPorDefecto();
+      refreshDateChip();
+      render();
+    }
+    buscarVersion();
+  }
+  document.addEventListener("visibilitychange",alVolver);
+  addEventListener("pageshow",e=>{ if(e.persisted) alVolver(); });
+
+  /* ===== Versión nueva publicada ===== */
+  // La app abierta en segundo plano sigue con el código con que se abrió. Al
+  // volver a ella se mira, como mucho cada media hora, si la publicada es otra:
+  // se compara el código de esta página con el de la que sirve la web.
+  const huella=t=>{
+    t=String(t).replace(/\r/g,"");
+    let h=2166136261;
+    for(let i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,16777619); }
+    return (h>>>0).toString(36)+"."+t.length;
+  };
+  // Así empieza el script de la app; con eso se encuentra en la página publicada
+  const MARCA="\n(function(){\n  \"use strict\";\n";
+  const HUELLA=HUELLA_TXT.startsWith(MARCA)?huella(HUELLA_TXT):"";
+  let ultimaBusqueda=Date.now();
+  async function buscarVersion(){
+    if(!HUELLA||location.protocol==="file:"||!$("versionBar").hidden) return;
+    if(Date.now()-ultimaBusqueda<30*60*1000) return;
+    ultimaBusqueda=Date.now();
+    try{
+      const r=await fetch("./index.html",{cache:"no-store"});
+      if(!r.ok) return;
+      // El script de la app es el que abre con su marca. Las etiquetas van por
+      // partes: escritas enteras aquí dentro, la de cierre cortaría este script.
+      const abre="<"+"script>", cierra="</"+"script>";
+      const t=await r.text(), i=t.indexOf(abre+MARCA), j=t.indexOf(cierra,i);
+      if(i<0||j<0) return;
+      if(huella(t.slice(i+abre.length,j))!==HUELLA) $("versionBar").hidden=false;
+    }catch(e){}
+  }
+  $("btnActualizar").onclick=()=>location.reload();
+
   /* ===== Novedades: una vez tras cada actualización con cambios que contar ===== */
   // Se sube cuando hay algo nuevo que enseñar. Lo visto va aparte de los datos:
   // es de este móvil y no viaja en las copias.
-  const NOVEDADES="2026-11";
+  // Cada novedad lleva la versión en que salió (data-v); se enseñan las que
+  // son más nuevas que lo último visto
+  const NOVEDADES="2026-11b";
   const NOV_KEY="incentivos:novedades";
   function verNovedades(estrena){
     let visto="";
@@ -3430,6 +3635,9 @@
     // abrir, no al enseñarlas: si apunta algo en ese medio segundo sigue siendo nuevo
     if(estrena){ marcar(); return; }
     const dlg=document.getElementById("dlgNovedades");
+    let quedan=0;
+    dlg.querySelectorAll(".nov li").forEach(li=>{ const nueva=(li.dataset.v||"")>visto; li.hidden=!nueva; if(nueva) quedan++; });
+    if(!quedan){ marcar(); return; }
     if(document.querySelector("dialog[open]")) return;
     $("novOk").onclick=()=>{ marcar(); dlg.close(); };
     dlg.oncancel=()=>marcar();

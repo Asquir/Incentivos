@@ -40,7 +40,7 @@ after(async () => { await browser?.close(); server?.close(); });
 
 // Abre la app con este estado guardado y el reloj en esta fecha
 async function abrir(estado, fecha = "2026-10-15T12:00:00", opciones = {}) {
-  const { novedades, ...ctxOpts } = opciones;
+  const { novedades, init, ...ctxOpts } = opciones;
   const ctx = await browser.newContext(Object.assign({ reducedMotion: "reduce", locale: "es-ES" }, ctxOpts));
   const page = await ctx.newPage();
   const errores = [];
@@ -48,6 +48,8 @@ async function abrir(estado, fecha = "2026-10-15T12:00:00", opciones = {}) {
   await page.clock.setFixedTime(new Date(fecha));
   // El aviso de novedades sale una vez y taparía los demás tests: se da por visto
   if (!novedades) await page.addInitScript(() => { try { localStorage.setItem("incentivos:novedades", "9999-99"); } catch (e) {} });
+  // Para simular el navegador antes de que cargue la app (la app instalada, por ejemplo)
+  if (init) await page.addInitScript(init);
   if (estado !== undefined) {
     await page.addInitScript(([k, v]) => {
       // Solo la primera vez: al recargar debe quedar lo que guardó la app
@@ -893,6 +895,262 @@ test("las novedades salen una vez a quien ya usaba la app, y a quien la estrena 
   const q = await abrir({ ventas: [], overrides: {} }, "2026-11-20T12:00:00", { novedades: true });
   await q.waitForTimeout(800);
   assert.ok(!(await q.locator("#dlgNovedades").isVisible()), "a quien estrena la app no");
-  assert.equal(await q.evaluate(() => localStorage.getItem("incentivos:novedades")), "2026-11");
+  assert.equal(await q.evaluate(() => localStorage.getItem("incentivos:novedades")), "2026-11b");
   await cerrar(q);
+});
+
+/* ===== Fechas, volver a la app, versión nueva, meses cerrados y lo cobrado ===== */
+
+const despertar = p => p.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+
+test("en un mes pasado la venta nueva ya lleva fecha de ese mes", async () => {
+  const p = await abrir({ ventas: [ventaSuelta("a", "2026-10-05")], overrides: {} }, "2026-11-20T12:00:00");
+  assert.equal(await texto(p, "#dateChipTxt"), "Hoy");
+  await p.click("#prevM");
+  assert.match(await texto(p, "#dateChipTxt"), /31 oct/);
+  await p.fill("#fAmount", "1210");
+  await p.click("#btnSave");
+  const nueva = (await guardado(p)).ventas.find(v => v.id !== "a");
+  assert.equal(nueva.date, "2026-10-31");
+  assert.match(await texto(p, "#monthTitle"), /Octubre/, "se queda en su mes");
+  assert.match(await texto(p, "#dateChipTxt"), /31 oct/, "lista para la siguiente olvidada");
+  await p.click("#nextM");
+  assert.equal(await texto(p, "#dateChipTxt"), "Hoy");
+  await cerrar(p);
+});
+
+test("al volver a la app otro día se pone al día, y si es otro mes pasa al mes nuevo", async () => {
+  const p = await abrir({ ventas: [ventaSuelta("a", "2026-11-10")], overrides: {} }, "2026-11-30T22:00:00");
+  assert.match(await texto(p, "#monthTitle"), /Noviembre/);
+  await p.clock.setFixedTime(new Date("2026-12-01T09:00:00"));
+  await despertar(p);
+  assert.match(await texto(p, "#monthTitle"), /Diciembre/);
+  assert.equal(await p.inputValue("#fDate"), "2026-12-01");
+  assert.equal(await texto(p, "#dateChipTxt"), "Hoy");
+  // Noviembre ya es un mes cerrado
+  await p.click("#prevM");
+  assert.match(await texto(p, "#cobradoTxt"), /Cuánto cobraste/);
+  // Viendo un mes pasado, al volver otro día te quedas en él
+  await p.clock.setFixedTime(new Date("2026-12-02T09:00:00"));
+  await despertar(p);
+  assert.match(await texto(p, "#monthTitle"), /Noviembre/);
+  // Lo que estabas apuntando no se pierde
+  await p.click("#nextM");
+  await p.fill("#fAmount", "500");
+  await p.clock.setFixedTime(new Date("2026-12-03T09:00:00"));
+  await despertar(p);
+  assert.equal(await p.inputValue("#fAmount"), "500");
+  assert.equal(await p.inputValue("#fDate"), "2026-12-03");
+  await cerrar(p);
+});
+
+test("si se publica una versión nueva, al volver a la app avisa para actualizar", async () => {
+  const p = await abrir({ ventas: [ventaSuelta("a", "2026-11-10")], overrides: {} }, "2026-11-20T12:00:00");
+  // La publicada es la misma: no avisa
+  await p.clock.setFixedTime(new Date("2026-11-20T14:00:00"));
+  await despertar(p);
+  await p.waitForTimeout(300);
+  assert.ok(await p.locator("#versionBar").isHidden());
+  // La web cambia
+  await p.route("**/index.html", async route => {
+    const r = await route.fetch();
+    const t = (await r.text()).replace('const NOVEDADES="2026-11b"', 'const NOVEDADES="2026-12"');
+    await route.fulfill({ response: r, body: t });
+  });
+  // Antes de media hora no vuelve a mirar
+  await p.clock.setFixedTime(new Date("2026-11-20T14:10:00"));
+  await despertar(p);
+  await p.waitForTimeout(300);
+  assert.ok(await p.locator("#versionBar").isHidden());
+  await p.clock.setFixedTime(new Date("2026-11-20T15:00:00"));
+  await despertar(p);
+  await p.waitForSelector("#versionBar:not([hidden])");
+  await Promise.all([p.waitForEvent("load"), p.click("#btnActualizar")]);
+  await p.waitForSelector("#totalIncentivo");
+  assert.ok(await p.locator("#versionBar").isHidden());
+  await cerrar(p);
+});
+
+test("un mes cerrado no da avisos de lo que vendrá y las fichas hablan en pasado", async () => {
+  const ventas = [];
+  for (let i = 0; i < 20; i++)
+    ventas.push({ id: "v" + i, date: "2026-10-" + String(1 + i % 9).padStart(2, "0"), ts: i, amount: 2500, score: 20, care: i < 7, seguro: i < 9, items: [] });
+  // El mismo mes, en curso: aviso, movimientos y margen
+  const a = await abrir({ ventas, overrides: {} }, "2026-10-15T12:00:00");
+  assert.ok(!(await a.locator("#tip").isHidden()));
+  assert.ok(!(await a.locator("#levs").isHidden()));
+  assert.match(await texto(a, "#hCare"), /próxima sin CARE/);
+  await cerrar(a);
+  // Ya cerrado
+  const p = await abrir({ ventas, overrides: {} }, "2026-11-20T12:00:00");
+  await p.click("#prevM");
+  assert.ok(await p.locator("#tip").isHidden());
+  assert.ok(await p.locator("#levs").isHidden());
+  assert.match(await texto(p, "#hCare"), /Te quedaste a 2 CARE del × 1/);
+  // 9 de 20 seguros es un 45 %: tramo alto
+  assert.match(await texto(p, "#hSeg"), /Acabó en el tramo alto/);
+  assert.match(await texto(p, "#hFact"), /Te quedaste a 5\.001 € del 0,175 %/);
+  // 20 ventas de 20 puntos son 400: el × 2,5 empieza en 501
+  assert.match(await texto(p, "#hScore"), /Te quedaste a 101 puntos del × 2,5/);
+  await cerrar(p);
+});
+
+test("en un mes cerrado se apunta lo cobrado y se compara con lo calculado", async () => {
+  const e = mesAMano("2026-10", 48000, 346, 48, 45);
+  e.ventas = [ventaSuelta("a", "2026-10-10"), ventaSuelta("b", "2026-11-10")];
+  const p = await abrir(e, "2026-11-20T12:00:00");
+  assert.ok(await p.locator("#btnCobrado").isHidden(), "el mes en curso aún no se ha cobrado");
+  await p.click("#prevM");
+  assert.match(await texto(p, "#cobradoTxt"), /¿Cuánto cobraste\?/);
+  await p.click("#btnCobrado");
+  await p.fill("#cobInput", "220");
+  assert.match(await texto(p, "#cobNota"), /calculó 225,00 €\. Cobraste 5,00 € menos\./);
+  await p.click("#cobGuardar");
+  assert.match(await texto(p, "#cobradoTxt"), /Cobraste 220,00 €, 5,00 € menos de lo que calculó la app \(225,00 €\)/);
+  assert.equal(await texto(p, "#totalIncentivo"), "225,00 €", "no cambia el cálculo");
+  assert.equal((await guardado(p)).overrides["2026-10"].cobrado, 220);
+  assert.match(await texto(p, "#yearTotal"), /Total 2026: 220,00 € · 1 mes con lo cobrado, el resto estimado/);
+  // La gráfica, vista desde noviembre, usa lo cobrado en octubre
+  await p.click("#nextM");
+  assert.match(await texto(p, "#trend .tcol.real"), /✓220 €/);
+  await p.click("#prevM");
+  // Si coincide, lo dice
+  await p.click("#btnCobrado");
+  await p.fill("#cobInput", "225");
+  await p.click("#cobGuardar");
+  assert.match(await texto(p, "#cobradoTxt"), /justo lo que calculó la app ✓/);
+  // Vacío se quita
+  await p.click("#btnCobrado");
+  await p.fill("#cobInput", "");
+  await p.click("#cobGuardar");
+  assert.equal((await guardado(p)).overrides["2026-10"].cobrado, undefined);
+  assert.match(await texto(p, "#cobradoTxt"), /¿Cuánto cobraste\?/);
+  await cerrar(p);
+});
+
+const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
+
+test("en Safari con ventas, el aviso de instalar recuerda llevarse la copia; recién instalada, ofrece importarla", async () => {
+  const p = await abrir({ ventas: [ventaSuelta("a", "2026-11-10")], overrides: {} }, "2026-11-20T12:00:00", { userAgent: IPHONE });
+  assert.ok(!(await p.locator("#installTip").isHidden()));
+  assert.match(await texto(p, "#installTip"), /la app instalada empieza vacía/);
+  await cerrar(p);
+  const q = await abrir({ ventas: [], overrides: {} }, "2026-11-20T12:00:00",
+    { userAgent: IPHONE, init: () => Object.defineProperty(navigator, "standalone", { value: true }) });
+  assert.ok(await q.locator("#installTip").isHidden(), "instalada no hace falta el aviso");
+  await q.click("#btnLista");
+  const [elegir] = await Promise.all([q.waitForEvent("filechooser"), q.click("#importarSafari")]);
+  assert.ok(elegir);
+  await cerrar(q);
+});
+
+test("la ficha de objetivos y tienda se abre también con el teclado", async () => {
+  const p = await abrir(mesAMano("2026-11", 48000, 346, 48, 45), "2026-11-20T12:00:00");
+  await p.focus("#tileP4");
+  await p.keyboard.press("Enter");
+  assert.ok(await p.locator("#dlgMeta").isVisible());
+  await cerrar(p);
+});
+
+test("las novedades enseñan solo lo que aún no se había visto", async () => {
+  const e = mesAMano("2026-11", 48000, 346, 48, 45);
+  e.ventas = [ventaSuelta("a", "2026-11-10")];
+  const p = await abrir(e, "2026-11-20T12:00:00", { novedades: true, init: () => { if (!sessionStorage.getItem("nov")) { localStorage.setItem("incentivos:novedades", "2026-11"); sessionStorage.setItem("nov", "1"); } } });
+  await p.waitForSelector("#dlgNovedades[open]");
+  assert.equal(await p.locator("#dlgNovedades .nov li:not([hidden])").count(), 3);
+  assert.match(await texto(p, "#dlgNovedades"), /Lo que cobraste/);
+  await p.click("#novOk");
+  assert.equal(await p.evaluate(() => localStorage.getItem("incentivos:novedades")), "2026-11b");
+  await cerrar(p);
+});
+
+/* ===== Recorrido completo, como un día de trabajo ===== */
+
+test("recorrido completo: apuntar, buscar, editar, deshacer, objetivo, copia, borrar mes e importar", async () => {
+  const p = await abrir(undefined, "2026-11-20T12:00:00", { acceptDownloads: true });
+  assert.equal(await texto(p, "#totalIncentivo"), "0,00 €");
+  // Una venta a mano con CARE: a facturación va sin IVA
+  await p.fill("#fAmount", "1319"); await p.fill("#fScore", "20"); await p.click("#tCare");
+  assert.match(await texto(p, "#fNeto"), /1\.090,08/);
+  await p.click("#btnSave");
+  let g = await guardado(p);
+  assert.equal(g.ventas.length, 1);
+  assert.ok(Math.abs(g.ventas[0].amount - 1090.08) < 0.001 && g.ventas[0].care);
+  // Un producto del buscador
+  await p.fill("#fBuscar", "phonecare");
+  await p.waitForSelector("#fResults:not([hidden])");
+  await p.click('#fResults [data-i="0"]');
+  assert.ok(!(await p.locator("#fLineas").isHidden()));
+  await p.click("#btnSave");
+  // Un accesorio suelto
+  await p.click("#segAcc"); await p.fill("#fAmount", "30"); await p.fill("#fScore", "3"); await p.click("#btnSave");
+  g = await guardado(p);
+  assert.equal(g.ventas.length, 3);
+  // Un mes con más ventas para que haya incentivo
+  await p.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem("incentivos:v1"));
+    for (let i = 0; i < 40; i++) s.ventas.push({ id: "x" + i, date: "2026-11-" + String(1 + i % 17).padStart(2, "0"), ts: i, amount: 1400, score: 12, care: i % 2 === 0, seguro: i % 5 < 2, items: [] });
+    localStorage.setItem("incentivos:v1", JSON.stringify(s));
+  });
+  await p.reload();
+  const t0 = await texto(p, "#totalIncentivo");
+  assert.notEqual(t0, "0,00 €");
+  // Editar una venta de la lista
+  if (await p.locator("#salesList").isHidden()) await p.click("#btnLista");
+  const ids = (await p.$$eval("[data-edit]", l => l.map(e => e.dataset.edit))).filter(i => i.startsWith("x"));
+  await p.click('[data-edit="' + ids[0] + '"]');
+  await p.fill("#fAmount", "12100");
+  await p.click("#btnSave");
+  const t1 = await texto(p, "#totalIncentivo");
+  assert.notEqual(t1, t0);
+  assert.equal((await guardado(p)).ventas.find(v => v.id === ids[0]).amount, 10000);
+  // Borrar y deshacer
+  await p.click('[data-del="' + ids[1] + '"]');
+  if (await p.locator("#dlgAsk").isVisible()) await p.click("#askYes");
+  assert.ok(!(await guardado(p)).ventas.some(v => v.id === ids[1]));
+  await p.click("#toastBtn");
+  assert.ok((await guardado(p)).ventas.some(v => v.id === ids[1]));
+  assert.equal(await texto(p, "#totalIncentivo"), t1);
+  // Objetivo del mes
+  await p.click("#btnMeta");
+  await p.fill("#metaInput", "90000");
+  await p.click('#p4Tienda [data-v="1"]');
+  await p.click("#metaGuardar");
+  assert.match(await texto(p, "#metaTxt"), /Objetivo 90\.000 €/);
+  const t2 = await texto(p, "#totalIncentivo");
+  // Guardar copia (en el ordenador se descarga), borrar el mes e importarla
+  const [dl] = await Promise.all([p.waitForEvent("download"), p.click("#btnExport")]);
+  const ruta = await dl.path();
+  const copia = JSON.parse(fs.readFileSync(ruta, "utf8"));
+  assert.equal(copia.ventas.length, 43);
+  assert.equal(copia.overrides["2026-11"].p4.obj, 90000);
+  await p.click("#btnWipe"); await p.click("#askYes");
+  assert.equal(await texto(p, "#totalIncentivo"), "0,00 €");
+  await p.setInputFiles("#fileImport", ruta);
+  await p.click("#askYes");
+  await p.waitForFunction(() => document.getElementById("toastMsg").textContent.includes("importada"));
+  assert.equal(await texto(p, "#totalIncentivo"), t2);
+  // Tema oscuro, que se queda al volver a abrir
+  await p.click("#btnCfg"); await p.click('#cfgTema [data-tema="dark"]'); await p.click("#cfgSave");
+  await p.reload();
+  assert.equal(await p.evaluate(() => document.documentElement.dataset.theme), "dark");
+  await cerrar(p);
+});
+
+test("el índice de la ayuda lleva a cada sección", async () => {
+  const p = await abrir(undefined, "2026-11-20T12:00:00");
+  await p.click("#btnInfo");
+  assert.equal(await p.locator("#dlgInfo .indice [data-ir]").count(), 23);
+  // Cada botón lleva a una sección que existe
+  const destinos = await p.$$eval("#dlgInfo .indice [data-ir]", l => l.map(b => !!document.getElementById(b.dataset.ir)));
+  assert.ok(destinos.every(Boolean));
+  await p.click('#dlgInfo [data-ir="ay-p4"]');
+  await p.waitForTimeout(150);
+  const dentro = await p.evaluate(() => {
+    const h = document.getElementById("ay-p4").getBoundingClientRect(), d = document.querySelector("#dlgInfo .mbody").getBoundingClientRect();
+    return h.top >= d.top - 1 && h.top < d.top + 60;
+  });
+  assert.ok(dentro, "la Parte 4 queda arriba del todo");
+  assert.equal(await p.evaluate(() => location.hash), "", "no cambia la dirección de la página");
+  await cerrar(p);
 });
