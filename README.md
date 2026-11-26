@@ -159,8 +159,8 @@ campo vacío se vuelve a la suma limpia de los apuntes.
 - **Plus por responsabilidad**, **mes a mes** (un mes 150 €, otro 100 €): se
   pone en Ajustes, que enseña el del mes en vista y ofrece de un toque el del
   último mes que lo tenga. Se suma al incentivo de ese mes (no multiplica) y
-  sale en el desglose con un `+` delante. No altera lo que aporta cada venta ni
-  lo que se ganaría subiendo de tramo, que son diferencias dentro del mes.
+  sale en el desglose con un `+` delante. Va aparte de lo que te deja cada
+  venta y no altera lo que se ganaría subiendo de tramo.
   El plus que antes era uno para todos los meses pasó a cada mes con datos,
   hasta el actual, para que el historial no cambiara.
 - Media diaria de facturación bajo el incentivo, en cualquier mes (también en
@@ -178,6 +178,15 @@ campo vacío se vuelve a la suma limpia de los apuntes.
   septiembre) y se reparten a lo largo de él, así que ajustan la media que se
   lleva y los días que quedan. Con tope, para que nunca quede un mes sin
   ningún día de trabajo.
+- **Lo que te deja cada venta**: el incentivo del mes (sin el plus) repartido
+  entre las ventas, de modo que la suma da el incentivo. Primero se reparte
+  entre lo que lo forma —lo facturado, el score y lo que suben CARE y seguros
+  sobre su mínimo— con el valor de Shapley, porque se multiplican; luego cada
+  pieza entre las ventas que la ponen (por importe, por puntos y entre las que
+  llevan CARE o seguro). Antes era "cuánto bajaría el total sin esa venta" y,
+  por los tramos, salían cifras sin sentido (entre todas sumaban diez veces el
+  incentivo). Ejemplo: 40 ventas de 1.400 €, 18 con CARE y 13 de ellas con
+  seguro → sin nada 3,53 €, con CARE 7,42 €, con los dos 12,37 €.
 - Lo que falta para **subir de tramo**: una línea que va turnando los
   movimientos posibles (facturación, score, CARE o seguros) con lo que
   **ganarías de más** en cada uno, ordenados por esfuerzo y no por lo que dan.

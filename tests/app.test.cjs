@@ -17,6 +17,11 @@ function cargarPlaywright() {
 const { chromium } = cargarPlaywright();
 
 const RAIZ = path.join(__dirname, "..");
+// La última versión de novedades y las de cada una, leídas de la app: así los
+// tests no se rompen cada vez que se añade una novedad
+const HTML = fs.readFileSync(path.join(RAIZ, "index.html"), "utf8");
+const NOVEDADES = HTML.match(/const NOVEDADES="([^"]+)"/)[1];
+const VERSIONES_NOV = [...HTML.matchAll(/<li data-v="([^"]+)"/g)].map(m => m[1]);
 const KEY = "incentivos:v1";
 const fmt = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", useGrouping: "always" });
 // El € va con un espacio duro: se normaliza para poder comparar con texto escrito
@@ -895,7 +900,7 @@ test("las novedades salen una vez a quien ya usaba la app, y a quien la estrena 
   const q = await abrir({ ventas: [], overrides: {} }, "2026-11-20T12:00:00", { novedades: true });
   await q.waitForTimeout(800);
   assert.ok(!(await q.locator("#dlgNovedades").isVisible()), "a quien estrena la app no");
-  assert.equal(await q.evaluate(() => localStorage.getItem("incentivos:novedades")), "2026-11b");
+  assert.equal(await q.evaluate(() => localStorage.getItem("incentivos:novedades")), NOVEDADES);
   await cerrar(q);
 });
 
@@ -954,7 +959,7 @@ test("si se publica una versión nueva, al volver a la app avisa para actualizar
   // La web cambia
   await p.route("**/index.html", async route => {
     const r = await route.fetch();
-    const t = (await r.text()).replace('const NOVEDADES="2026-11b"', 'const NOVEDADES="2026-12"');
+    const t = (await r.text()).replace('const NOVEDADES="', 'const NOVEDADES="x');
     await route.fulfill({ response: r, body: t });
   });
   // Antes de media hora no vuelve a mirar
@@ -1057,10 +1062,11 @@ test("las novedades enseñan solo lo que aún no se había visto", async () => {
   e.ventas = [ventaSuelta("a", "2026-11-10")];
   const p = await abrir(e, "2026-11-20T12:00:00", { novedades: true, init: () => { if (!sessionStorage.getItem("nov")) { localStorage.setItem("incentivos:novedades", "2026-11"); sessionStorage.setItem("nov", "1"); } } });
   await p.waitForSelector("#dlgNovedades[open]");
-  assert.equal(await p.locator("#dlgNovedades .nov li:not([hidden])").count(), 3);
+  assert.equal(await p.locator("#dlgNovedades .nov li:not([hidden])").count(), VERSIONES_NOV.filter(v => v > "2026-11").length);
+  assert.equal(await p.locator('#dlgNovedades .nov li[data-v="2026-11"]:not([hidden])').count(), 0, "lo ya visto no sale");
   assert.match(await texto(p, "#dlgNovedades"), /Lo que cobraste/);
   await p.click("#novOk");
-  assert.equal(await p.evaluate(() => localStorage.getItem("incentivos:novedades")), "2026-11b");
+  assert.equal(await p.evaluate(() => localStorage.getItem("incentivos:novedades")), NOVEDADES);
   await cerrar(p);
 });
 
@@ -1152,5 +1158,115 @@ test("el índice de la ayuda lleva a cada sección", async () => {
   });
   assert.ok(dentro, "la Parte 4 queda arriba del todo");
   assert.equal(await p.evaluate(() => location.hash), "", "no cambia la dirección de la página");
+  await cerrar(p);
+});
+
+/* ===== Lo que te deja cada venta ===== */
+
+// Lee la lista entera: importe, servicios y lo que deja cada venta
+async function leerLista(p) {
+  if (await p.locator("#salesList").isHidden()) await p.click("#btnLista");
+  const mas = await p.$("#verMas");
+  if (mas) await mas.click();
+  return p.$$eval("#salesList .sale", l => l.map(x => {
+    const t = x.innerText.replace(/[  ]/g, " ").replace(/\s+/g, " ");
+    const num = s => parseFloat(s.replace(/\./g, "").replace(",", "."));
+    return {
+      importe: num(t.match(/^([\d.]+,\d\d) €/)[1]),
+      care: /CARE/.test(t), seguro: /SEGURO/.test(t), libre: /LIBRE/.test(t),
+      deja: num(t.match(/([\d.]+,\d\d) €\s*para ti/)[1])
+    };
+  }));
+}
+const ventaN = (i, amount, score, care, seguro, extra = {}) =>
+  Object.assign({ id: "v" + i, date: "2026-11-" + String(1 + i % 18).padStart(2, "0"), ts: i, amount, score, care, seguro, items: [] }, extra);
+
+test("lo que te deja cada venta es tu incentivo repartido: suma lo que cobras y los servicios dejan más", async () => {
+  // El ejemplo de la ayuda: 40 ventas de 1.400 €, 18 con CARE y 13 de ellas también con seguro
+  const ventas = [];
+  for (let i = 0; i < 40; i++) ventas.push(ventaN(i, 1400, 12, i < 18, i < 13));
+  const p = await abrir({ ventas, overrides: {} }, "2026-11-20T12:00:00");
+  assert.equal(await texto(p, "#totalIncentivo"), "275,62 €");
+  const filas = await leerLista(p);
+  assert.equal(filas.length, 40);
+  const deja = f => filas.filter(f).map(x => x.deja);
+  assert.deepEqual([...new Set(deja(x => !x.care && !x.seguro))], [3.53]);
+  assert.deepEqual([...new Set(deja(x => x.care && !x.seguro))], [7.42]);
+  assert.deepEqual([...new Set(deja(x => x.care && x.seguro))], [12.37]);
+  const suma = filas.reduce((a, x) => a + x.deja, 0);
+  assert.ok(Math.abs(suma - 275.62) < 0.25, "suman el incentivo: " + suma);
+  assert.match(await texto(p, ".lnota"), /Tus 275,62 € de incentivo, repartidos entre tus ventas/);
+  await cerrar(p);
+});
+
+test("junto a un tramo no salen cifras absurdas: una funda deja céntimos, no el tramo entero", async () => {
+  // 55.100 €: justo por encima del tramo de 55.000 €. Antes, la funda de 500 € "dejaba" 51 €
+  const ventas = [];
+  for (let i = 0; i < 39; i++) ventas.push(ventaN(i, 1400, 12, i < 20, i < 16));
+  ventas.push(ventaN(99, 500, 3, false, false, { acc: true, note: "Funda" }));
+  const p = await abrir({ ventas, overrides: {} }, "2026-11-20T12:00:00");
+  const filas = await leerLista(p);
+  const funda = filas.find(x => x.libre);
+  assert.ok(funda.deja < 2, "la funda deja " + funda.deja);
+  const una = f => filas.find(f).deja;
+  const nada = una(x => !x.libre && !x.care && !x.seguro), care = una(x => x.care && !x.seguro), dos = una(x => x.care && x.seguro);
+  assert.ok(nada < care && care < dos, [nada, care, dos].join(" < "));
+  await cerrar(p);
+});
+
+test("por debajo del primer tramo todas dejan 0 y la lista explica por qué", async () => {
+  const ventas = [];
+  for (let i = 0; i < 10; i++) ventas.push(ventaN(i, 1500, 12, i < 5, i < 4));
+  const p = await abrir({ ventas, overrides: {} }, "2026-11-20T12:00:00");
+  const filas = await leerLista(p);
+  assert.ok(filas.every(x => x.deja === 0));
+  assert.match(await texto(p, ".lnota"), /Hasta 20\.000 € de facturación el incentivo es 0/);
+  await cerrar(p);
+});
+
+test("lo que ponen las cifras escritas a mano y el plus se dicen aparte", async () => {
+  const ventas = [];
+  for (let i = 0; i < 40; i++) ventas.push(ventaN(i, 1400, 12, i < 18, i < 13));
+  // La facturación del sistema es 70.000 €: 14.000 € más de lo apuntado
+  const e = { ventas, overrides: { "2026-11": { fact: 70000, factBase: 56000, plus: 120 } } };
+  const p = await abrir(e, "2026-11-20T12:00:00");
+  const filas = await leerLista(p);
+  const nota = await texto(p, ".lnota");
+  assert.match(nota, /salen de las cifras escritas a mano/);
+  assert.match(nota, /El plus va aparte/);
+  const repartido = filas.reduce((a, x) => a + x.deja, 0);
+  const aMano = parseFloat(nota.match(/\(([\d.]+,\d\d) € salen/)[1].replace(/\./g, "").replace(",", "."));
+  const incentivo = parseFloat(nota.match(/Tus ([\d.]+,\d\d) € de incentivo/)[1].replace(/\./g, "").replace(",", "."));
+  assert.ok(Math.abs(repartido + aMano - incentivo) < 0.25, [repartido, aMano, incentivo].join(" + "));
+  await cerrar(p);
+});
+
+test("60 meses al azar: lo que deja cada venta suma el incentivo, nunca es negativo y las iguales dejan lo mismo", async () => {
+  let seed = 11;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const p = await abrir(undefined, "2026-11-20T12:00:00");
+  for (let m = 0; m < 60; m++) {
+    const ventas = [];
+    const n = ri(3, 70);
+    for (let i = 0; i < n; i++) {
+      const acc = rnd() < 0.12;
+      // Importes de unas pocas clases, para que haya ventas iguales que comparar
+      ventas.push(ventaN(i, [1400, 900, 2100, 59][ri(0, acc ? 3 : 2)], [12, 8, 20][ri(0, 2)], !acc && rnd() < 0.45, !acc && rnd() < 0.35, acc ? { acc: true } : {}));
+    }
+    await p.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify({ ventas, overrides: {} })]);
+    await p.reload();
+    const filas = await leerLista(p);
+    const total = parseFloat((await texto(p, "#totalIncentivo")).replace(/\./g, "").replace(",", "."));
+    const suma = filas.reduce((a, x) => a + x.deja, 0);
+    assert.ok(Math.abs(suma - total) <= 0.005 * filas.length + 0.005, "mes " + m + ": suman " + suma + " y el incentivo es " + total);
+    assert.ok(filas.every(x => x.deja >= 0), "mes " + m + ": ninguna negativa");
+    // Ventas iguales (mismo importe, score y servicios) dejan lo mismo
+    const iguales = new Map();
+    ventas.forEach((v, i) => { const k = [v.amount, v.score, v.care, v.seguro, !!v.acc].join(); (iguales.get(k) || iguales.set(k, []).get(k)).push(v.id); });
+    const dejaDe = await p.$$eval("#salesList .sale", l => l.map(x => x.querySelector("[data-edit]").dataset.edit + "|" + x.querySelector(".apo").firstChild.textContent));
+    const mapa = new Map(dejaDe.map(s => s.split("|")));
+    iguales.forEach(ids => assert.equal(new Set(ids.map(id => mapa.get(id))).size, 1, "mes " + m + ": ventas iguales, cifras iguales"));
+  }
   await cerrar(p);
 });

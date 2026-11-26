@@ -406,6 +406,9 @@
   /* Lo que esa venta aporta a tu incentivo */
   .sale .apo{text-align:right;font-size:13px;font-weight:800;white-space:nowrap;line-height:1.15}
   .sale .apo small{display:block;font-size:9.5px;font-weight:600;color:var(--muted)}
+  /* Lo que suman entre todas, encima de la lista */
+  .lnota{font-size:12.5px;color:var(--muted);margin:2px 2px 10px;line-height:1.4}
+  .lnota b{color:var(--ink)}
   .sale .apo.pos{color:var(--good)}
   .sale .apo.neg{color:var(--bad)}
   .sale .apo.cero{color:var(--muted);font-weight:600}
@@ -779,7 +782,7 @@
 
     <nav class="indice" aria-label="Índice de la ayuda">
       <p><b>La fórmula</b><button type="button" data-ir="ay-p1">Parte 1</button><button type="button" data-ir="ay-p2">Parte 2</button><button type="button" data-ir="ay-p3">Parte 3</button><button type="button" data-ir="ay-p4">Parte 4</button><button type="button" data-ir="ay-ej">Ejemplos</button></p>
-      <p><b>Usar la app</b><button type="button" data-ir="ay-obj">Objetivo</button><button type="button" data-ir="ay-subir">Para subir</button><button type="button" data-ir="ay-ritmo">Ritmo</button><button type="button" data-ir="ay-proy">Proyección</button><button type="button" data-ir="ay-aporta">Lo que aporta</button><button type="button" data-ir="ay-sueltos">Sueltos</button><button type="button" data-ir="ay-varios">Varios productos</button><button type="button" data-ir="ay-uds">Varias unidades</button><button type="button" data-ir="ay-iva">IVA</button><button type="button" data-ir="ay-propios">Tus productos</button><button type="button" data-ir="ay-precios">Precios</button><button type="button" data-ir="ay-siempre">Lo de siempre</button><button type="button" data-ir="ay-escapadas">Se escaparon</button><button type="button" data-ir="ay-mespasado">Mes pasado</button><button type="button" data-ir="ay-plus">Plus</button><button type="button" data-ir="ay-cobrado">Lo cobrado</button><button type="button" data-ir="ay-equipo">Equipo</button><button type="button" data-ir="ay-copia">Copia</button></p>
+      <p><b>Usar la app</b><button type="button" data-ir="ay-obj">Objetivo</button><button type="button" data-ir="ay-subir">Para subir</button><button type="button" data-ir="ay-ritmo">Ritmo</button><button type="button" data-ir="ay-proy">Proyección</button><button type="button" data-ir="ay-aporta">Lo que te deja</button><button type="button" data-ir="ay-sueltos">Sueltos</button><button type="button" data-ir="ay-varios">Varios productos</button><button type="button" data-ir="ay-uds">Varias unidades</button><button type="button" data-ir="ay-iva">IVA</button><button type="button" data-ir="ay-propios">Tus productos</button><button type="button" data-ir="ay-precios">Precios</button><button type="button" data-ir="ay-siempre">Lo de siempre</button><button type="button" data-ir="ay-escapadas">Se escaparon</button><button type="button" data-ir="ay-mespasado">Mes pasado</button><button type="button" data-ir="ay-plus">Plus</button><button type="button" data-ir="ay-cobrado">Lo cobrado</button><button type="button" data-ir="ay-equipo">Equipo</button><button type="button" data-ir="ay-copia">Copia</button></p>
     </nav>
 
     <h4 id="ay-p1">Parte 1 · Cuantitativa (ventas)</h4>
@@ -825,10 +828,10 @@
     <p>Coge lo que llevas facturado y de score, lo divide entre los <b>días trabajados</b> del mes y lo multiplica por los que vas a trabajar en total. Con esa estimación vuelve a aplicar la fórmula entera, manteniendo tus porcentajes de attach actuales.</p>
     <p class="ov-note">Ejemplo librando dos días: el día 10 llevas 20.000 € en 7 días currados → 2.857 €/día → 22 días de trabajo en el mes → 62.857 € estimados. Aparece a partir del séptimo día del mes, porque antes hay pocos datos y la cifra se dispara.</p>
 
-    <h4 id="ay-aporta">Lo que aporta cada venta</h4>
-    <p>Debajo del importe de cada venta aparece <b>lo que suma a tu incentivo</b>: cuánto bajaría el total del mes si esa venta no existiera.</p>
-    <p>Sorprende, porque la fórmula multiplica. Dos ventas del mismo importe pueden valer muy distinto según lleven seguro o no: en un mes de 40 ventas de 1.400 €, con un 45 % de CARE y un 32,5 % de seguros, la que lleva seguro aporta <b>+103 €</b> y la que va sin nada <b>+45 €</b>, porque quitar ese seguro te bajaría de tramo. Y si estás justo por debajo de un tramo de attach, las ventas sin servicio salen <b>en rojo y en negativo</b>: te están diciendo cuánto te cuesta a ti cada una por mantenerte en el tramo de abajo.</p>
-    <p class="ov-note">Es lo que aporta cada una por separado, así que no se pueden sumar entre ellas: sirve para comparar unas con otras.</p>
+    <h4 id="ay-aporta">Lo que te deja cada venta</h4>
+    <p>Debajo del importe de cada venta aparece <b>lo que te deja</b>: tu incentivo del mes repartido entre tus ventas. Cada una se lleva su parte según lo que factura, su score y los CARE y seguros que lleva: lo que suben esos multiplicadores se reparte entre las ventas que los llevan. Sumadas todas, dan tu incentivo (el plus va aparte).</p>
+    <p>Por ejemplo, en un mes de 40 ventas de 1.400 €, 18 con CARE y 13 de ellas también con seguro, una venta sin nada te deja <b>3,53 €</b>, una con CARE <b>7,42 €</b> y una con CARE y seguro <b>12,37 €</b>. Una funda deja céntimos.</p>
+    <p class="ov-note">Hasta los 20.000 € de facturación el incentivo es 0, y lo que dejan tus ventas también: empiezan a dejarte dinero a partir de ahí. Para saber qué te conviene vender ahora, mira la línea de lo que te falta para subir.</p>
 
     <h4 id="ay-sueltos">Ventas y sueltos</h4>
     <p>Una <b>venta</b> es la de un aparato y es lo que divide en los porcentajes de attach. Todo lo que va por su cuenta (un accesorio, un phoneCare o un Insurama sin aparato) se apunta como <b>Libre</b>: suma a tu facturación y a tu score, y <b>no cuenta como venta</b>.</p>
@@ -868,7 +871,7 @@
 
     <h4 id="ay-plus">Plus por responsabilidad</h4>
     <p>Si en la tienda tienes una responsabilidad que te paga un plus, ponlo en <b>Ajustes → Plus por responsabilidad</b> y se suma al incentivo de ese mes. Aparece como una pieza más del desglose, con un <b>+</b> delante en vez de un ×, porque se suma al final: no multiplica ni depende de los tramos.</p>
-    <p class="ov-note">Cambia de un mes a otro, así que se guarda mes a mes: el de noviembre no es el de octubre, y al abrir un mes nuevo Ajustes te ofrece el del anterior de un toque. Como se suma al final, no cambia lo que aporta cada venta ni lo que ganarías subiendo de tramo: esas cifras son diferencias dentro del mes y el plus se va en la resta.</p>
+    <p class="ov-note">Cambia de un mes a otro, así que se guarda mes a mes: el de noviembre no es el de octubre, y al abrir un mes nuevo Ajustes te ofrece el del anterior de un toque. Como se suma al final, va aparte de lo que te deja cada venta y no cambia lo que ganarías subiendo de tramo.</p>
 
     <h4 id="ay-cobrado">Lo que cobraste</h4>
     <p>En un mes ya cerrado, bajo el incentivo sale <b>¿Cuánto cobraste?</b>: apunta lo que puso la nómina y verás si la app acertó y por cuánto. No cambia ningún cálculo. La gráfica y el total del año usan lo cobrado en los meses que lo tengan, marcado con ✓.</p>
@@ -1085,6 +1088,7 @@
     <h3>Novedades</h3>
     <p class="sub">Lo que ha cambiado en la app desde la última vez.</p>
     <ul class="nov">
+      <li data-v="2026-11c"><span>🧾</span><div><b>Lo que te deja cada venta, sin cifras raras.</b> Ahora es tu incentivo repartido entre tus ventas: suman lo que cobras, y las que llevan CARE o seguro dejan más.</div></li>
       <li data-v="2026-11b"><span>💵</span><div><b>Lo que cobraste.</b> En un mes cerrado, apunta lo que puso la nómina y verás si la app acertó. La gráfica y el total del año lo usan.</div></li>
       <li data-v="2026-11b"><span>📅</span><div><b>Ventas olvidadas, en su mes.</b> Si estás en un mes pasado, la venta que apuntes ya lleva fecha de ese mes.</div></li>
       <li data-v="2026-11b"><span>🔄</span><div><b>Siempre al día.</b> Si la app lleva días abierta y hay una versión nueva, te avisa arriba para actualizar.</div></li>
@@ -2534,19 +2538,74 @@
     else hint.innerHTML="Aguantas <b>"+m+"</b> unidades sin&nbsp;"+svc+extra;
   }
 
-  // Lo que aporta una venta al incentivo: cuánto bajaría el total si no existiera.
-  // Al ser una fórmula de multiplicaciones, una venta sin servicios puede restar.
-  function aporta(c,v){
-    const nAt=Math.max(0,c.nAt-udsDe(v));
-    const nCare=Math.max(0,c.nCare-carDe(v));
-    const nSeg=Math.max(0,c.nSeg-segDe(v));
-    const pc=(c.ov.care!=null)?c.ov.care:(nAt?nCare/nAt*100:null);
-    const ps=(c.ov.seg!=null)?c.ov.seg:(nAt?nSeg/nAt*100:null);
-    // Aunque estén puestas a mano, cada venta sigue sumándose encima
-    const f=Math.max(0,c.fact-v.amount);
-    const s=Math.max(0,c.score-v.score);
-    const sin=computeTotals(f, s, pc, ps, c.F, c.X).total;
-    return Math.round((c.total-sin)*100)/100;
+  /* ===== Lo que te deja cada venta ===== */
+  // Tu incentivo del mes (sin el plus) repartido entre tus ventas, de modo que
+  // la suma da el incentivo. Antes era "cuánto bajaría el total sin esa venta",
+  // y por los tramos salían cifras sin sentido: entre todas sumaban diez veces
+  // el incentivo, una funda valía 51 € y, lejos de los tramos, los servicios no
+  // valían nada.
+  // Primero el incentivo se reparte entre lo que lo forma: lo facturado, el
+  // score y lo que suben CARE y seguros sobre su mínimo. Como se multiplican, se
+  // usa el valor de Shapley: cada pieza se lleva lo que aporta de media, sea cual
+  // sea el orden en que se juntan. Luego cada pieza se reparte entre las ventas
+  // que la ponen: lo facturado por importe, el score por puntos, y lo de CARE y
+  // seguros entre las que los llevan. Lo que pongan las cifras escritas a mano
+  // se queda sin repartir.
+  function repartoMes(c){
+    const porId=new Map(), F=c.F;
+    if(!(c.porVentas>0)||!c.ventas.length) return {porId,total:0,aMano:round2(Math.max(0,c.porVentas||0))};
+    const piezas=[
+      [c.fact*c.tF.pct/100, 0],                          // lo facturado (Parte 1)
+      [c.tS.mult, nivelesScore(F)[0].mult],              // el score, sobre el × más bajo
+      [c.mCare, tramosAt("care",F)[0].mult],             // CARE, sobre su × más bajo
+      [c.mSeg, tramosAt("seg",F)[0].mult]                // seguros, sobre su × más bajo
+    ];
+    const n=piezas.length, fac=[1,1,2,6,24];
+    const valor=m=>piezas.reduce((a,[v,b],j)=>a*((m>>j)&1?v:b),1);
+    const bits=m=>{ let k=0; for(;m;m&=m-1) k++; return k; };
+    const phi=piezas.map((_,j)=>{
+      let x=0;
+      for(let m=0;m<(1<<n);m++){
+        if((m>>j)&1) continue;
+        const k=bits(m);
+        x+=fac[k]*fac[n-k-1]/fac[n]*(valor(m|(1<<j))-valor(m));
+      }
+      return x;
+    });
+    // A la escala de lo que cobras de verdad: truncados y multiplicadores de tienda incluidos
+    const todo=valor((1<<n)-1), esc=todo>0?c.porVentas/todo:0;
+    // Lo del mes entero cuenta lo escrito a mano, pero nunca menos que lo apuntado
+    const dF=Math.max(c.fact,c.autoFact), dS=Math.max(c.score,c.autoScore);
+    const dC=Math.max(c.nCare,c.autoNCare), dG=Math.max(c.nSeg,c.autoNSeg);
+    const parte=(p,x,d)=>d>0?phi[p]*esc*x/d:0;
+    const crudo=c.ventas.map(v=>parte(0,v.amount,dF)+parte(1,v.score,dS)+parte(2,carDe(v),dC)+parte(3,segDe(v),dG));
+    const cent=repartirCentimos(crudo);
+    c.ventas.forEach((v,i)=>porId.set(v.id,cent[i]));
+    // Lo que no se reparte (las cifras escritas a mano) sale de lo crudo: el
+    // redondeo no es "a mano"
+    const crudoTotal=crudo.reduce((a,x)=>a+x,0);
+    return {porId,total:round2(cent.reduce((a,x)=>a+x,0)),aMano:round2(Math.max(0,c.porVentas-crudoTotal))};
+  }
+  // Redondea a céntimos de modo que lo que se ve sume lo mismo que el total.
+  // Cada una va a su céntimo más cercano y los que sobren o falten se ajustan
+  // por grupos de ventas iguales, empezando por las que más se alejaron al
+  // redondear: dos ventas iguales salen siempre iguales, aunque por eso pueda
+  // quedar algún céntimo suelto en la suma.
+  function repartirCentimos(xs){
+    const total=Math.round(xs.reduce((a,x)=>a+x,0)*100);
+    const cs=xs.map(x=>Math.round(x*100));
+    let dif=total-cs.reduce((a,x)=>a+x,0);
+    const grupos=new Map();
+    xs.forEach((x,i)=>{ const k=(x*100).toFixed(6); (grupos.get(k)||grupos.set(k,[]).get(k)).push(i); });
+    const resto=g=>xs[g[0]]*100-cs[g[0]];
+    const lista=[...grupos.values()];
+    // Si faltan céntimos, se suman donde más se redondeó hacia abajo; si sobran,
+    // se quitan donde más se redondeó hacia arriba
+    lista.sort((a,b)=>dif>0?resto(b)-resto(a):resto(a)-resto(b)).forEach(g=>{
+      if(dif>0&&g.length<=dif&&resto(g)>0){ g.forEach(i=>cs[i]++); dif-=g.length; }
+      else if(dif<0&&g.length<=-dif&&resto(g)<0){ g.forEach(i=>cs[i]--); dif+=g.length; }
+    });
+    return cs.map(x=>x/100);
   }
 
   // La app abierta desde la pantalla de inicio, no desde Safari
@@ -2573,13 +2632,23 @@
         +'<button type="button" class="fch'+(soloEscapadas?"":" on")+'" data-f="0">Todas ('+c.n+")</button>"
         +'<button type="button" class="fch esc'+(soloEscapadas?" on":"")+'" data-f="1">Se escaparon ('+escapadas.length+")</button></div>";
     }
+    // Arriba, lo que suman: que se vea que lo de cada venta es su parte del incentivo
+    const rep=repartoMes(c);
+    let nota="";
+    if(c.porVentas>0){
+      nota="Tus <b>"+fmtEUR.format(c.porVentas)+"</b> de incentivo, repartidos entre tus ventas"
+        +(rep.aMano>=0.01?" (<b>"+fmtEUR.format(rep.aMano)+"</b> salen de las cifras escritas a mano)":"")
+        +": lo que pone cada una va debajo de su importe"+(c.plus>0?". El plus va aparte":"")+".";
+    } else if(c.tF.pct===0&&c.tF.hasta!=null){
+      nota="Hasta "+fmtEUR0.format(c.tF.hasta)+" de facturación el incentivo es 0: tus ventas empiezan a dejarte dinero a partir de ahí.";
+    }
     // Con muchas ventas la página se hace infinita: mostramos las últimas
     const TOPE=25;
     const visibles=verTodas?base:base.slice(0,TOPE);
     const ocultas=base.length-visibles.length;
     const byDay={};
     visibles.forEach(v=>{ (byDay[v.date]=byDay[v.date]||[]).push(v); });
-    let html=filtro;
+    let html=filtro+(nota?'<p class="lnota">'+nota+"</p>":"");
     Object.keys(byDay).sort().reverse().forEach(d=>{
       const list=byDay[d];
       const daySum=list.reduce((a,v)=>a+v.amount,0);
@@ -2590,7 +2659,7 @@
       html+='<div class="day"><div class="dh"><span style="text-transform:capitalize">'+label+'</span><span class="num">'+fmtEUR.format(daySum)+"</span></div>"
         +'<div class="dcard">';
       list.forEach(v=>{
-        const ap=aporta(c,v);
+        const ap=rep.porId.get(v.id)||0;
         const nota=(v.items&&v.items.length)?v.items.map(x=>x.n).join(" + "):(v.note||"");
         const chips=(v.score?'<span class="chip score num">'+fmtNum.format(v.score)+" pts</span>":"")
           +(v.acc?'<span class="chip acc">LIBRE</span>':"")
@@ -3624,7 +3693,7 @@
   // es de este móvil y no viaja en las copias.
   // Cada novedad lleva la versión en que salió (data-v); se enseñan las que
   // son más nuevas que lo último visto
-  const NOVEDADES="2026-11b";
+  const NOVEDADES="2026-11c";
   const NOV_KEY="incentivos:novedades";
   function verNovedades(estrena){
     let visto="";
