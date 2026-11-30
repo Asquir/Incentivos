@@ -1387,6 +1387,28 @@ test("50 ventas al azar junto a los tramos: lo que dice el formulario es lo que 
 // Las filas del desglose, una por línea
 const desglose = async p => blanco(await p.$$eval("#nomTabla tr", l => l.map(r => r.innerText.replace(/\s+/g, " ").trim()).join("\n")));
 const nomina = async p => texto(p, "#vNom");
+const NOM = c => Object.assign({ v: 2, fijo: 0, irpf: 0, cc: null, des: null, temporal: 0, meses: [], paga: null, seguro: 0, desfase: 0 }, c);
+
+// La nómina hecha aparte, en céntimos enteros, para comprobar la de la app:
+// cada línea se redondea al céntimo (la mitad, hacia arriba), la prorrata es
+// lo de las pagas entre doce, el seguro cotiza y no lleva IRPF, y en el mes de
+// la paga la base no sube. Los porcentajes de la ley: 4,70 % + MEI del año, y
+// 1,65 % (1,70 % temporal).
+const MEI = { 2023: 10, 2024: 12, 2025: 13, 2026: 15, 2027: 17, 2028: 18 };
+function nominaRef(cfg, inc, y, mes, X = { otros: 0, desc: 0 }) {
+  const C = v => Math.round(v * 100);
+  const tcc = cfg.cc != null ? C(cfg.cc) : 470 + (y < 2023 ? 0 : y >= 2029 ? 20 : MEI[y]);
+  const tdes = cfg.des != null ? C(cfg.des) : (cfg.temporal ? 170 : 165);
+  const pc = (base, t) => Math.floor((base * t + 5000) / 10000);
+  const imp = C(cfg.paga || cfg.fijo), n = cfg.meses.length;
+  const paga = cfg.meses.includes(mes) ? imp : 0;
+  const prorr = n ? Math.floor((imp * n + 6) / 12) : 0;
+  const fijo = C(cfg.fijo), seg = C(cfg.seguro || 0), otros = C(X.otros), desc = C(X.desc), i = C(inc);
+  const bruto = fijo + paga + i + seg + otros, base = fijo + i + seg + otros + prorr;
+  const deducir = pc(base, tcc) + pc(base, tdes) + pc(bruto - seg, C(cfg.irpf)) + seg + desc;
+  return { bruto: bruto / 100, deducir: deducir / 100, liquido: (bruto - deducir) / 100 };
+}
+const euros = s => parseFloat(s.replace(/\./g, "").replace(",", "."));
 
 test("la nómina: fijo más incentivo, menos las dos líneas de Seguridad Social y el IRPF", async () => {
   const p = await abrir(mesAyuda(), "2026-11-20T12:00:00");
@@ -1396,6 +1418,9 @@ test("la nómina: fijo más incentivo, menos las dos líneas de Seguridad Social
   await p.click("#tileNom");
   await p.fill("#nomFijo", "1100");
   await p.fill("#nomIrpf", "10");
+  // Sin porcentajes escritos van los de la ley de 2026
+  assert.equal(await p.getAttribute("#nomCc", "placeholder"), "4,85");
+  assert.equal(await p.getAttribute("#nomDes", "placeholder"), "1,65");
   // 1.100 + 275,62 = 1.375,62 → 4,85 % = 66,72 · 1,65 % = 22,70 · 10 % = 137,56
   const t = await desglose(p);
   assert.match(t, /Sueldo fijo 1\.100,00 €/);
@@ -1404,14 +1429,16 @@ test("la nómina: fijo más incentivo, menos las dos líneas de Seguridad Social
   assert.match(t, /Contingencias comunes \(4,85 %\) base 1\.375,62 € −66,72 €/);
   assert.match(t, /Desempleo y formación \(1,65 %\) −22,70 €/);
   assert.match(t, /IRPF \(10 %\) −137,56 €/);
+  assert.match(t, /Total a deducir −226,98 €/);
   assert.match(t, /Líquido a percibir 1\.148,64 €/);
   await p.click("#nomGuardar");
   assert.equal(await nomina(p), "1.148,64 € neto");
   const h = await texto(p, "#hNom");
-  assert.match(h, /Fijo 1\.100 € \+ incentivo 275,62 € − SS e IRPF 226,98 €/);
+  assert.match(h, /Devengado 1\.375,62 € − a deducir 226,98 €/);
+  assert.match(h, /Incentivo de noviembre: 275,62 €/);
   // Es el mes en curso: también a cuánto llegaría a este ritmo
   assert.match(h, /A este ritmo, a fin de mes: ~[\d.]+ €/);
-  assert.deepEqual((await guardado(p)).nomina, { "2026-11": { fijo: 1100, irpf: 10, cc: 4.85, des: 1.65, extras: 0, paga: null, seguro: 0, desfase: 0 } });
+  assert.deepEqual((await guardado(p)).nomina, { "2026-11": NOM({ fijo: 1100, irpf: 10 }) });
   // La nómina va con el incentivo: una venta más la cambia
   await p.fill("#fAmount", "1400"); await p.fill("#fScore", "12");
   await p.click("#tCare"); await p.click("#tSeg");
@@ -1421,6 +1448,7 @@ test("la nómina: fijo más incentivo, menos las dos líneas de Seguridad Social
 });
 
 test("con las pagas extra aparte cotiza su parte cada mes y en diciembre suma la paga, que solo lleva IRPF", async () => {
+  // Guardada como las primeras versiones: "extras" 7 = julio y diciembre, y los porcentajes de 2026
   const nomina0 = { "2026-10": { fijo: 1000, irpf: 9.5, cc: 4.85, des: 1.65, extras: 7, paga: 800, seguro: 0.5, desfase: 0 } };
   const e = { ventas: [], overrides: { "2026-10": { cobrado: 200 }, "2026-12": { cobrado: 200 } }, nomina: nomina0 };
   const p = await abrir(e, "2027-01-15T12:00:00");
@@ -1438,7 +1466,10 @@ test("con las pagas extra aparte cotiza su parte cada mes y en diciembre suma la
   assert.match(t, /Desempleo y formación \(1,65 %\) −22,01 €/);
   assert.match(t, /IRPF \(9,5 %\) sobre 2\.000,00 € −190,00 €/);
   assert.match(t, /Seguro dto\. −0,50 €/);
+  assert.match(t, /Total a deducir −277,20 €/);
   assert.match(t, /Líquido a percibir 1\.723,30 €/);
+  // Lo de antes se lee con la forma de ahora: julio y diciembre marcados
+  assert.deepEqual(await p.$$eval("#nomMeses button.on", l => l.map(b => b.textContent)), ["jul", "dic"]);
   await p.click("#nomCancelar");
   // Noviembre, sin paga ni incentivo: 1.000,50 → 54,99 + 18,71 + 95 + 0,50
   await p.click("#prevM");
@@ -1449,7 +1480,7 @@ test("con las pagas extra aparte cotiza su parte cada mes y en diciembre suma la
   await cerrar(p);
 });
 
-test("se guarda desde el mes: los siguientes lo usan y cambiarlo después no toca los de antes", async () => {
+test("se guarda desde el mes: los siguientes lo usan, cambiarlo después no toca los de antes y en enero sube el MEI", async () => {
   const p = await abrir({ ventas: [], overrides: {} }, "2027-01-15T12:00:00");
   for (let i = 0; i < 3; i++) await p.click("#prevM");
   assert.equal(await texto(p, "#monthTitle"), "Octubre de 2026");
@@ -1467,13 +1498,70 @@ test("se guarda desde el mes: los siguientes lo usan y cambiarlo después no toc
   await p.click("#nextM");
   await p.click("#tileNom"); await p.fill("#nomIrpf", "12"); await p.click("#nomGuardar");
   assert.equal(await nomina(p), "815,00 € neto");
+  // En enero de 2027 el MEI pasa del 0,15 al 0,17 %: contingencias comunes al 4,87 % → 48,70
   await p.click("#nextM");
-  assert.equal(await nomina(p), "815,00 € neto");
+  assert.equal(await nomina(p), "814,80 € neto");
+  await p.click("#tileNom");
+  assert.match(await desglose(p), /Contingencias comunes \(4,87 %\) base 1\.000,00 € −48,70 €/);
+  await p.click("#nomCancelar");
   await p.click("#prevM"); await p.click("#prevM");
   assert.equal(await nomina(p), "835,00 € neto");
   await p.click("#prevM");
   assert.equal(await nomina(p), "835,00 € neto");
   assert.deepEqual(Object.keys((await guardado(p)).nomina).sort(), ["2026-10", "2026-12"]);
+  await cerrar(p);
+});
+
+test("contrato temporal, tres pagas y lo que solo pasa un mes", async () => {
+  const e = { ventas: [], overrides: { "2027-07": { cobrado: 250 } } };
+  const p = await abrir(e, "2027-08-10T12:00:00");
+  await p.click("#prevM");
+  await p.click("#tileNom");
+  await p.fill("#nomFijo", "1200"); await p.fill("#nomIrpf", "12");
+  await p.click('#nomContrato [data-v="1"]');
+  assert.equal(await p.getAttribute("#nomDes", "placeholder"), "1,7");
+  await p.click('#nomPagas [data-v="1"]');
+  // Vienen julio y diciembre; se añade marzo
+  await p.click('#nomMeses [data-m="3"]');
+  await p.fill("#nomPaga", "900");
+  await p.fill("#nomOtros", "60"); await p.fill("#nomDesc", "100");
+  // Julio: 1.200 + 900 + 250 + 60 = 2.410. Base: 1.200 + 250 + 60 + 225 (3 × 900 / 12) = 1.735
+  // 4,87 % = 84,49 · 1,70 % = 29,50 (29,495, la mitad sube) · 12 % = 289,20 · anticipo 100
+  const t = await desglose(p);
+  assert.match(t, /Paga extra de julio 900,00 €/);
+  assert.match(t, /Otros conceptos 60,00 €/);
+  assert.match(t, /Total devengado 2\.410,00 €/);
+  assert.match(t, /Contingencias comunes \(4,87 %\) base 1\.735,00 €, con 225,00 € de las pagas extra −84,49 €/);
+  assert.match(t, /Desempleo y formación \(1,7 %\) −29,50 €/);
+  assert.match(t, /IRPF \(12 %\) −289,20 €/);
+  assert.match(t, /Otros descuentos −100,00 €/);
+  assert.match(t, /Líquido a percibir 1\.906,81 €/);
+  await p.click("#nomGuardar");
+  assert.equal(await nomina(p), "1.906,81 € neto");
+  const g = await guardado(p);
+  assert.deepEqual(g.nomina, { "2027-07": NOM({ fijo: 1200, irpf: 12, temporal: 1, meses: [3, 7, 12], paga: 900 }) });
+  assert.deepEqual(g.overrides["2027-07"].nom, { otros: 60, desc: 100 });
+  // Agosto: sin paga y sin lo de julio. 1.200 → base 1.425 → 69,40 + 24,23 + 144 = 237,63
+  await p.click("#nextM");
+  assert.equal(await nomina(p), "962,37 € neto");
+  // Borrar el mes no se lleva lo de la nómina de ese mes
+  await p.click("#prevM");
+  assert.match(await texto(p, "#tileNom"), /1\.906,81 €/);
+  await cerrar(p);
+});
+
+test("los porcentajes escritos a mano mandan sobre los de la ley", async () => {
+  const e = { ventas: [], overrides: { "2026-10": { cobrado: 0 } }, nomina: { "2026-10": NOM({ fijo: 1000, irpf: 0, cc: 4.7, des: 1.55 }) } };
+  const p = await abrir(e, "2026-11-20T12:00:00");
+  await p.click("#prevM");
+  // 1.000 → 47 + 15,50, sin IRPF
+  assert.equal(await nomina(p), "937,50 € neto");
+  await p.click("#tileNom");
+  assert.equal(await p.inputValue("#nomCc"), "4,7");
+  assert.match(await desglose(p), /Contingencias comunes \(4,7 %\)[\s\S]*Desempleo y formación \(1,55 %\)/);
+  // Vaciarlos vuelve a la ley
+  await p.fill("#nomCc", ""); await p.fill("#nomDes", "");
+  assert.match(await desglose(p), /Líquido a percibir 935,00 €/);
   await cerrar(p);
 });
 
@@ -1489,7 +1577,7 @@ test("si el incentivo se cobra al mes siguiente, la nómina de noviembre lleva e
   assert.match(await desglose(p), /Incentivo de octubre lo que cobraste 300,00 €/);
   await p.click("#nomGuardar");
   assert.equal(await nomina(p), "1.169,00 € neto");
-  assert.match(await texto(p, "#hNom"), /Con el incentivo de octubre, el cobrado/);
+  assert.match(await texto(p, "#hNom"), /Incentivo de octubre: 300 €, el cobrado/);
   await cerrar(p);
 });
 
@@ -1502,12 +1590,50 @@ test("la nómina viaja en la copia, y quitarla se puede deshacer", async () => {
   await p.click("#askYes");
   assert.equal(await nomina(p), "1.148,64 € neto");
   // Lo que no es una nómina válida se queda fuera; lo que falta, por defecto
-  assert.deepEqual((await guardado(p)).nomina, { "2026-11": { fijo: 1100, irpf: 10, cc: 4.85, des: 1.65, extras: 0, paga: null, seguro: 0, desfase: 0 } });
+  assert.deepEqual((await guardado(p)).nomina, { "2026-11": NOM({ fijo: 1100, irpf: 10 }) });
   // Sin sueldo fijo se quita entera, con Deshacer
   await p.click("#tileNom"); await p.fill("#nomFijo", ""); await p.click("#nomGuardar");
   assert.match(await texto(p, "#tileNom"), /Calcula tu nómina/);
   assert.equal((await guardado(p)).nomina, undefined);
   await p.click("#toastBtn");
   assert.equal(await nomina(p), "1.148,64 € neto");
+  await cerrar(p);
+});
+
+test("120 nóminas al azar, de 2021 a 2030: igual que la calculadora aparte, al céntimo", async () => {
+  let seed = 2026;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const cts = (a, b) => ri(a * 100, b * 100) / 100;
+  // Un mes con su propia nómina: sueldos, IRPF, contratos, pagas y descuentos distintos
+  const casos = [], nominas = {}, overrides = {};
+  for (let i = 0; i < 120; i++) {
+    const y = 2021 + Math.floor(i / 12), mes = 1 + i % 12, mk = y + "-" + String(mes).padStart(2, "0");
+    const pagas = rnd() < 0.5 ? [] : [...new Set(Array.from({ length: ri(1, 4) }, () => ri(1, 12)))].sort((a, b) => a - b);
+    const cfg = NOM({
+      fijo: cts(400, 2600), irpf: rnd() < 0.1 ? 0 : cts(1, 30), temporal: rnd() < 0.3 ? 1 : 0,
+      cc: rnd() < 0.15 ? cts(4, 5) : null, des: rnd() < 0.15 ? cts(1, 2) : null,
+      meses: pagas, paga: pagas.length && rnd() < 0.6 ? cts(300, 2000) : null,
+      seguro: rnd() < 0.4 ? cts(0, 30) : 0, desfase: rnd() < 0.3 ? 1 : 0
+    });
+    const X = { otros: rnd() < 0.25 ? cts(1, 400) : 0, desc: rnd() < 0.2 ? cts(1, 300) : 0 };
+    nominas[mk] = cfg;
+    overrides[mk] = { cobrado: rnd() < 0.15 ? 0 : cts(0, 1500) };
+    if (X.otros || X.desc) overrides[mk].nom = X;
+    casos.push({ y, mes, mk, cfg, X });
+  }
+  const p = await abrir({ ventas: [], overrides, nomina: nominas }, "2030-12-15T12:00:00");
+  for (let i = casos.length - 1; i >= 0; i--) {
+    const { y, mes, cfg, X } = casos[i];
+    // El incentivo que va en esta nómina: el de este mes o el del anterior
+    const prev = i > 0 ? overrides[casos[i - 1].mk].cobrado : 0;
+    const inc = cfg.desfase ? prev : overrides[casos[i].mk].cobrado;
+    const ref = nominaRef(cfg, inc, y, mes, X);
+    const h = await texto(p, "#hNom"), v = await nomina(p);
+    const m = h.match(/Devengado ([\d.]+,\d\d) € − a deducir ([\d.]+,\d\d) €/);
+    const dice = { bruto: euros(m[1]), deducir: euros(m[2]), liquido: euros(v.match(/(-?[\d.]+,\d\d) €/)[1]) };
+    assert.deepEqual(dice, ref, casos[i].mk + " " + JSON.stringify(cfg) + " " + JSON.stringify(X) + " incentivo " + inc);
+    if (i) await p.click("#prevM");
+  }
   await cerrar(p);
 });

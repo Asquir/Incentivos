@@ -195,27 +195,39 @@ campo vacío se vuelve a la suma limpia de los apuntes.
   da más que sumar lo de cada uno, así que se añade una línea ⚡ con las dos
   más cercanas combinadas. Para comparar euros con puntos y
   con servicios, cada uno se mide en ventas medias propias.
-- **Tu nómina**: una ficha con lo que vas a cobrar el mes en vista. Se pone
-  el sueldo fijo bruto (lo que suma la nómina sin la comisión ni el seguro),
-  el IRPF, la Seguridad Social en sus dos líneas (contingencias comunes 4,85 %
-  y desempleo y formación 1,65 %, las de un indefinido en 2026; 1,70 % si es
-  temporal), las pagas extra (prorrateadas, o aparte en junio o julio y en
-  diciembre, con su importe) y un seguro que la nómina suma y vuelve a restar.
-  El desglose sigue el orden de la nómina: fijo, paga extra si toca, incentivo
-  del mes (lo cobrado si está apuntado, si no lo que calcula la app, con el
-  plus), seguro, total devengado, las dos líneas de Seguridad Social, IRPF,
-  seguro dto. y líquido a percibir. Como la nómina:
+- **Tu nómina**: una ficha con lo que vas a cobrar el mes en vista, para
+  cualquier nómina. Se pone:
+  - el sueldo fijo bruto (lo que suma la nómina sin la comisión ni el seguro)
+    y el IRPF de la nómina;
+  - el contrato (indefinido o temporal) y, si la nómina pone otros, los
+    porcentajes de Seguridad Social. Sin escribirlos van los de la ley de cada
+    año: contingencias comunes 4,70 % + MEI (0,15 en 2026, 0,17 en 2027, 0,18
+    en 2028, 0,20 desde 2029; RDL 2/2023) y desempleo y formación 1,65 %
+    (1,70 % temporal). Así en enero se ponen al día solos;
+  - las pagas extra, prorrateadas o aparte en los meses que se marquen (de una
+    a doce), con su importe;
+  - un seguro que la nómina suma y vuelve a restar;
+  - qué incentivo va en la nómina: el del mes o el del anterior;
+  - y, solo para ese mes, otros conceptos (horas complementarias, festivos,
+    atrasos: cotizan y llevan IRPF) y otros descuentos (anticipos, embargos:
+    solo bajan el líquido).
+  El desglose sigue el orden de la nómina, de los devengos al líquido a
+  percibir, y la ficha enseña el total devengado y el total a deducir, como
+  el pie. Como la nómina:
   - con las pagas aparte, la base de cotización lleva cada mes su prorrata
-    (dos pagas entre doce) y en el mes de la paga no sube: la paga solo lleva
-    IRPF;
+    (las pagas del año entre doce) y en el mes de la paga no sube: la paga
+    solo lleva IRPF;
   - el seguro cotiza pero no lleva IRPF;
   - cada línea se redondea al céntimo por su cuenta.
-  Comprobada contra una nómina real a tiempo parcial: sale al céntimo. Si la
-  empresa paga el incentivo al mes siguiente, se marca y la nómina de
-  noviembre lleva el de octubre. En el mes en curso dice también a cuánto
-  llegaría a este ritmo. Los datos se guardan desde el mes en que se ponen
-  (los siguientes los heredan y los anteriores no cambian), viajan en la copia
-  de seguridad y nunca se comparten.
+  Comprobada contra una nómina real a tiempo parcial (sale al céntimo) y, en
+  los tests, contra una calculadora aparte en céntimos enteros con 120 nóminas
+  al azar de 2021 a 2030. El incentivo es lo cobrado si está apuntado y, si
+  no, lo que calcula la app, con el plus; en el mes en curso dice también a
+  cuánto llegaría a este ritmo. Los datos fijos se guardan desde el mes en que
+  se ponen (los siguientes los heredan y cambiarlos después no toca los
+  anteriores); lo de un solo mes va con ese mes. Viajan en la copia de
+  seguridad y nunca se comparten. No entran las horas extra (cotizan aparte),
+  las bajas ni los meses que no se trabajan enteros.
 - **Ventas que te bajan el incentivo**: solo puede pasar con una unidad sin
   CARE o sin seguro justo encima de un tramo. Cuenta en el porcentaje sin sumar
   arriba, y si lo deja por debajo del tramo baja el multiplicador de todo el
