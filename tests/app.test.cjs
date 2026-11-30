@@ -1387,7 +1387,7 @@ test("50 ventas al azar junto a los tramos: lo que dice el formulario es lo que 
 // Las filas del desglose, una por línea
 const desglose = async p => blanco(await p.$$eval("#nomTabla tr", l => l.map(r => r.innerText.replace(/\s+/g, " ").trim()).join("\n")));
 const nomina = async p => texto(p, "#vNom");
-const NOM = c => Object.assign({ v: 2, fijo: 0, irpf: 0, cc: null, des: null, temporal: 0, meses: [], paga: null, seguro: 0, desfase: 0 }, c);
+const NOM = c => Object.assign({ v: 2, fijo: 0, irpf: 0, cc: null, des: null, temporal: 0, meses: [], paga: null, seguro: 0, desfase: 0, meta: null }, c);
 
 // La nómina hecha aparte, en céntimos enteros, para comprobar la de la app:
 // cada línea se redondea al céntimo (la mitad, hacia arriba), la prorrata es
@@ -1635,5 +1635,224 @@ test("120 nóminas al azar, de 2021 a 2030: igual que la calculadora aparte, al 
     assert.deepEqual(dice, ref, casos[i].mk + " " + JSON.stringify(cfg) + " " + JSON.stringify(X) + " incentivo " + inc);
     if (i) await p.click("#prevM");
   }
+  await cerrar(p);
+});
+
+/* ===== Que no se pierdan los datos ===== */
+
+// Una venta apuntada ese día (la hora cuenta para saber si está en una copia)
+const ventaEn = (i, date, extra = {}) =>
+  Object.assign({ id: "c" + i, date, ts: Date.parse(date + "T12:00:00") + i, amount: 1000, score: 10, care: false, seguro: false, items: [] }, extra);
+
+test("el aviso de copia sale cuando hay algo que perder, y ✕ lo deja hasta mañana", async () => {
+  const semana = n => Array.from({ length: n }, (_, i) => ventaEn(i, "2026-11-" + String(15 + i % 5).padStart(2, "0")));
+  // Nunca una copia y 4 ventas de esta semana: aún no hay aviso, pero abajo se dice
+  let p = await abrir({ ventas: semana(4), overrides: {} }, "2026-11-20T12:00:00");
+  assert.ok(await p.locator("#copiaBar").isHidden());
+  assert.match(await texto(p, "#copiaInfo"), /Aún no has guardado ninguna copia/);
+  await cerrar(p);
+  // Con 5, sí
+  p = await abrir({ ventas: semana(5), overrides: {} }, "2026-11-20T12:00:00");
+  assert.match(await texto(p, "#copiaBar"), /Aún no has guardado ninguna copia de tus ventas/);
+  // ✕: hasta mañana
+  await p.click("#cerrarCopiaBar");
+  assert.ok(await p.locator("#copiaBar").isHidden());
+  await p.reload();
+  assert.ok(await p.locator("#copiaBar").isHidden());
+  await p.clock.setFixedTime(new Date("2026-11-21T12:00:00"));
+  await p.reload();
+  assert.ok(!(await p.locator("#copiaBar").isHidden()));
+  await cerrar(p);
+});
+
+test("la copia avisa al acabar el mes, con 30 ventas sin copia o a las dos semanas", async () => {
+  const hecha = { lastExport: "2026-11-10", lastExportTs: Date.parse("2026-11-10T20:00:00") };
+  const v30 = Array.from({ length: 30 }, (_, i) => ventaEn(i, "2026-11-12"));
+  let p = await abrir(Object.assign({ ventas: v30, overrides: {} }, hecha), "2026-11-13T12:00:00");
+  assert.match(await texto(p, "#copiaBar"), /Tienes 30 ventas sin copia/);
+  assert.match(await texto(p, "#copiaInfo"), /Última copia: 10 de noviembre · 30 ventas nuevas desde entonces/);
+  await cerrar(p);
+  // Con 29 y una copia de hace tres días, nada
+  p = await abrir(Object.assign({ ventas: v30.slice(1), overrides: {} }, hecha), "2026-11-13T12:00:00");
+  assert.ok(await p.locator("#copiaBar").isHidden());
+  await cerrar(p);
+  // Una venta nueva y una copia de hace más de dos semanas
+  p = await abrir(Object.assign({ ventas: [ventaEn(1, "2026-11-12")], overrides: {} }, hecha), "2026-11-26T12:00:00");
+  assert.match(await texto(p, "#copiaBar"), /Hace 15 días de tu última copia/);
+  await cerrar(p);
+  // Las ventas de antes de la copia ya están en ella
+  p = await abrir(Object.assign({ ventas: [ventaEn(1, "2026-11-08")], overrides: {} }, hecha), "2026-11-26T12:00:00");
+  assert.ok(await p.locator("#copiaBar").isHidden());
+  assert.match(await texto(p, "#copiaInfo"), /está todo a salvo ✓/);
+  await cerrar(p);
+  // Al empezar diciembre, noviembre tiene una venta que no está en ninguna copia
+  p = await abrir(Object.assign({ ventas: [ventaEn(1, "2026-11-12")], overrides: {} }, hecha), "2026-12-01T12:00:00");
+  assert.match(await texto(p, "#copiaBar"), /Noviembre ya está cerrado: guarda la copia del mes/);
+  await cerrar(p);
+});
+
+test("al guardar la copia se quita el aviso y abajo dice que está todo a salvo", async () => {
+  const ventas = Array.from({ length: 6 }, (_, i) => ventaEn(i, "2026-11-18"));
+  const p = await abrir({ ventas, overrides: {} }, "2026-11-20T12:00:00");
+  await p.evaluate(() => { navigator.canShare = () => true; navigator.share = async () => {}; });
+  await p.click("#btnCopiaBar");
+  await p.waitForFunction(() => document.getElementById("copiaBar").hidden);
+  assert.match(await texto(p, "#copiaInfo"), /Última copia: 20 de noviembre · está todo a salvo ✓/);
+  assert.equal((await guardado(p)).lastExportTs, Date.parse("2026-11-20T12:00:00"));
+  // Un rato después, una venta más: esa ya no está en la copia
+  await p.clock.setFixedTime(new Date("2026-11-20T12:05:00"));
+  await p.fill("#fAmount", "100"); await p.click("#btnSave");
+  assert.match(await texto(p, "#copiaInfo"), /1 venta nueva desde entonces/);
+  await cerrar(p);
+});
+
+test("pide al navegador que no borre los datos en cuanto hay ventas", async () => {
+  const espia = () => {
+    window.__persist = 0;
+    if (navigator.storage) { navigator.storage.persisted = async () => false; navigator.storage.persist = async () => { window.__persist++; return true; }; }
+  };
+  let p = await abrir({ ventas: [], overrides: {} }, "2026-11-20T12:00:00", { init: espia });
+  await p.waitForTimeout(100);
+  assert.equal(await p.evaluate(() => window.__persist), 0, "sin ventas no hay nada que proteger");
+  await p.fill("#fAmount", "100"); await p.click("#btnSave");
+  await p.waitForFunction(() => window.__persist === 1);
+  // Una vez por sesión
+  await p.fill("#fAmount", "100"); await p.click("#btnSave");
+  await p.waitForTimeout(100);
+  assert.equal(await p.evaluate(() => window.__persist), 1);
+  await cerrar(p);
+  // Con ventas guardadas, al abrir
+  p = await abrir({ ventas: [ventaEn(1, "2026-11-18")], overrides: {} }, "2026-11-20T12:00:00", { init: espia });
+  await p.waitForFunction(() => window.__persist === 1);
+  await cerrar(p);
+});
+
+/* ===== ¿Ya tienes la nómina? ===== */
+
+test("cuando llega la nómina, el mes en curso pregunta lo cobrado del último mes", async () => {
+  const ventas = [ventaEn(1, "2026-10-12"), ventaEn(2, "2026-11-02")];
+  const p = await abrir({ ventas, overrides: {} }, "2026-11-03T12:00:00");
+  assert.match(await texto(p, "#avisoCobro"), /¿Ya tienes la nómina de octubre\? Apunta el incentivo que cobraste/);
+  await p.click("#btnAvisoCobro");
+  assert.match(await texto(p, "#cobMes"), /Incentivo de octubre de 2026/);
+  await p.fill("#cobInput", "180");
+  await p.click("#cobGuardar");
+  // Apuntado en octubre sin salir de noviembre
+  assert.equal(await texto(p, "#monthTitle"), "Noviembre de 2026");
+  assert.ok(await p.locator("#avisoCobro").isHidden());
+  assert.equal((await guardado(p)).overrides["2026-10"].cobrado, 180);
+  // En otro mes no sale
+  await p.click("#prevM");
+  assert.ok(await p.locator("#avisoCobro").isHidden());
+  await cerrar(p);
+});
+
+test("¿Ya tienes la nómina?: hasta el día 15, ✕ deja de preguntar y con el incentivo al mes siguiente pregunta el de antes", async () => {
+  const ventas = [ventaEn(1, "2026-10-12"), ventaEn(2, "2026-11-02")];
+  let p = await abrir({ ventas, overrides: {} }, "2026-11-16T12:00:00");
+  assert.ok(await p.locator("#avisoCobro").isHidden(), "el 16 ya no pregunta");
+  await cerrar(p);
+  p = await abrir({ ventas, overrides: {} }, "2026-11-05T12:00:00");
+  await p.click("#cerrarAvisoCobro");
+  assert.ok(await p.locator("#avisoCobro").isHidden());
+  await p.reload();
+  assert.ok(await p.locator("#avisoCobro").isHidden(), "✕ deja de preguntar por octubre");
+  await cerrar(p);
+  // El último día del mes ya puede haber llegado la nómina de ese mes
+  p = await abrir({ ventas, overrides: {} }, "2026-11-30T12:00:00");
+  assert.match(await texto(p, "#avisoCobro"), /¿Ya tienes la nómina de noviembre\? Apunta el incentivo que cobraste/);
+  await cerrar(p);
+  // Con el incentivo al mes siguiente, la nómina de noviembre lleva el de octubre
+  p = await abrir({ ventas, overrides: {}, nomina: { "2026-10": NOM({ fijo: 1000, desfase: 1 }) } }, "2026-12-02T12:00:00");
+  assert.match(await texto(p, "#avisoCobro"), /¿Ya tienes la nómina de noviembre\? Apunta el incentivo de octubre que cobraste/);
+  await cerrar(p);
+});
+
+/* ===== Meta de nómina ===== */
+
+test("la meta de nómina: lo que te falta facturar, y facturándolo se cumple", async () => {
+  // Noviembre con cifras a mano: 40.000 €, 300 de score, 45 % de CARE y 38 % de seguros
+  const mes = (fact, score) => mesAMano("2026-11", fact, score, 45, 38, 100,
+    { nomina: { "2026-11": NOM({ fijo: 1100, irpf: 10, meta: 1300 }) } });
+  let p = await abrir(mes(40000, 300), "2026-11-20T12:00:00");
+  const h = await texto(p, "#hNom");
+  // A su ritmo no le da: le dice lo que tendría que facturar cada día que queda
+  const m = h.match(/Para cobrar 1\.300 €: te faltan ([\d.]+) € de facturación, ([\d.]+ €\/día los \d+ días que quedan|un día a tu ritmo|unos \d+ días a tu ritmo)/);
+  assert.ok(m, h);
+  const falta = parseInt(m[1].replace(/\./g, ""), 10);
+  // En el diálogo se ve lo mismo, y cambia al cambiar la meta antes de guardar
+  await p.click("#tileNom");
+  assert.match(await texto(p, "#nomMetaRes"), new RegExp("te faltan " + m[1].replace(/\./g, "\\.") + " €"));
+  await p.fill("#nomMeta", "1000");
+  assert.match(await texto(p, "#nomMetaRes"), /¡Meta de 1\.000 € cumplida!/);
+  await cerrar(p);
+  // Facturando eso con el mismo score por euro, la nómina llega; con 20 € menos, no
+  const con = async f => {
+    const q = await abrir(mes(40000 + f, 300 + f * 300 / 40000), "2026-11-20T12:00:00");
+    const r = { neto: euros((await nomina(q)).match(/([\d.]+,\d\d) €/)[1]), h: await texto(q, "#hNom") };
+    await cerrar(q);
+    return r;
+  };
+  const llega = await con(falta);
+  assert.ok(llega.neto >= 1300, "con " + falta + " € más: " + llega.neto);
+  assert.match(llega.h, /¡Meta de 1\.300 € cumplida!/);
+  const corta = await con(falta - 20);
+  assert.ok(corta.neto < 1300, "con " + (falta - 20) + " € más: " + corta.neto);
+});
+
+test("la meta en un mes cerrado, con el fijo de sobra, sin ventas aún y con el incentivo al mes siguiente", async () => {
+  // Octubre, cerrado, con 300 € cobrados: 1.100 + 300 → 1.169 netos
+  const oct = meta => ({ ventas: [], overrides: { "2026-10": { cobrado: 300 } }, nomina: { "2026-10": NOM({ fijo: 1100, irpf: 10, meta }) } });
+  let p = await abrir(oct(1200), "2026-11-20T12:00:00");
+  await p.click("#prevM");
+  assert.match(await texto(p, "#hNom"), /Meta de 1\.200 €: te quedaste a 31,00 €/);
+  await cerrar(p);
+  p = await abrir(oct(1150), "2026-11-20T12:00:00");
+  await p.click("#prevM");
+  assert.match(await texto(p, "#hNom"), /Meta de 1\.150 €: cumplida ✓/);
+  // Noviembre, en curso y sin ventas: el fijo solo da 918,50
+  await p.click("#nextM");
+  assert.match(await texto(p, "#hNom"), /apunta tus primeras ventas y te digo cuánto te falta/);
+  await cerrar(p);
+  p = await abrir(oct(900), "2026-11-20T12:00:00");
+  assert.match(await texto(p, "#hNom"), /Con el fijo ya llegas a tus 900 €/);
+  await cerrar(p);
+  // Si el incentivo se cobra al mes siguiente, la meta es para la nómina de
+  // diciembre, que lleva paga extra: la meta no la cuenta
+  const e = mesAMano("2026-11", 40000, 300, 45, 38, 100,
+    { nomina: { "2026-11": NOM({ fijo: 1100, irpf: 10, meta: 1300, desfase: 1, meses: [7, 12] }) } });
+  p = await abrir(e, "2026-11-20T12:00:00");
+  assert.match(await texto(p, "#hNom"), /Para cobrar 1\.300 € en la nómina de diciembre: te faltan [\d.]+ € de facturación.*\(sin la paga extra\)/);
+  await cerrar(p);
+});
+
+test("metas al azar: facturando lo que dice la app se llega, y con un 1 % menos no", async () => {
+  let seed = 31;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const p = await abrir(undefined, "2026-11-20T12:00:00");
+  const cargar = async e => { await p.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(e)]); await p.reload(); };
+  let comprobadas = 0;
+  for (let k = 0; k < 20 && comprobadas < 10; k++) {
+    const fact = ri(15000, 90000), ratio = ri(4, 12) / 1000, care = ri(20, 60), seg = ri(20, 50);
+    const cfg = NOM({ fijo: ri(700, 2000), irpf: ri(200, 2000) / 100, meta: ri(900, 2600) });
+    const mes = f => mesAMano("2026-11", fact + f, Math.round((fact * ratio + f * ratio) * 100) / 100, care, seg, 100, { nomina: { "2026-11": cfg } });
+    await cargar(mes(0));
+    const m = (await texto(p, "#hNom")).match(/te faltan ([\d.]+) € de facturación/);
+    if (!m) continue;
+    const falta = parseInt(m[1].replace(/\./g, ""), 10);
+    const neto = async f => { await cargar(mes(f)); return euros((await nomina(p)).match(/([\d.]+,\d\d) €/)[1]); };
+    const llega = await neto(falta);
+    assert.ok(llega >= cfg.meta, JSON.stringify({ fact, ratio, care, seg, cfg, falta, llega }));
+    // Y no pide de más: con un 1 % menos (20 € como poco) no llega. El margen de
+    // 3 céntimos de neto son unos euros de facturación, más con los × 0,25
+    const tol = Math.max(20, Math.ceil(falta * 0.01));
+    if (falta > tol) {
+      const corta = await neto(falta - tol);
+      assert.ok(corta < cfg.meta, JSON.stringify({ fact, ratio, care, seg, cfg, falta, tol, corta }));
+    }
+    comprobadas++;
+  }
+  assert.ok(comprobadas >= 8, "comprobadas " + comprobadas);
   await cerrar(p);
 });

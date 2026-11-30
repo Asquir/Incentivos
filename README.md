@@ -228,6 +228,28 @@ campo vacío se vuelve a la suma limpia de los apuntes.
   anteriores); lo de un solo mes va con ese mes. Viajan en la copia de
   seguridad y nunca se comparten. No entran las horas extra (cotizan aparte),
   las bajas ni los meses que no se trabajan enteros.
+- **Meta de nómina**: se pone cuánto se quiere cobrar al mes, neto. En el mes
+  en curso la ficha dice cuánto falta facturar y cuántos días es a tu ritmo
+  ("te faltan 6.400 € de facturación, unos 3 días a tu ritmo"; si no da, el
+  ritmo diario que haría falta). Es la cuenta al revés: el incentivo mínimo
+  para que la nómina que lo lleva llegue a la meta (búsqueda al céntimo) y la
+  facturación mínima que lo da vendiendo como hasta ahora, con el mismo score
+  por euro y los mismos porcentajes de CARE y seguros (con menos de 5 ventas,
+  los del mes pasado). Si el incentivo se cobra al mes siguiente, habla de la
+  nómina del mes siguiente. Sin las pagas extra, que en su mes la cumplirían
+  solas. En un mes cerrado dice si se cumplió o por cuánto no.
+- **¿Ya tienes la nómina?**: del último día del mes al 15 del siguiente, el mes
+  en curso pregunta lo cobrado de incentivo en la última nómina (la del mes
+  anterior, o la de dos meses atrás si se cobra al mes siguiente) y se apunta
+  sin cambiar de mes. ✕ deja de preguntar por ese mes.
+- **Que no se pierdan los datos**: la app pide al navegador almacenamiento
+  persistente (`navigator.storage.persist`) en cuanto hay ventas, y avisa de
+  guardar copia con una barra arriba solo cuando hay algo que perder: un mes
+  cerrado con ventas que no están en ninguna copia, 30 ventas sin copia, nunca
+  una copia con 5 ventas (o la primera de hace una semana), o la última de hace
+  más de dos semanas con ventas nuevas. ✕ la deja hasta mañana. Bajo los
+  botones de abajo se ve cuándo fue la última copia y cuántas ventas hay desde
+  entonces. La copia guarda la hora (`lastExportTs`), no solo el día.
 - **Ventas que te bajan el incentivo**: solo puede pasar con una unidad sin
   CARE o sin seguro justo encima de un tramo. Cuenta en el porcentaje sin sumar
   arriba, y si lo deja por debajo del tramo baja el multiplicador de todo el

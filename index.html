@@ -141,6 +141,10 @@
   }
   .meta .mtxt{display:block;font-size:12.5px;font-weight:600;color:var(--hero-muted)}
   .meta .mtxt b{color:var(--gold);font-weight:800}
+  /* ¿Ya tienes la nómina?: una línea más del incentivo, con su ✕ */
+  .avisocob{display:flex;align-items:flex-start;gap:8px}
+  .avisocob .meta{flex:1}
+  .avx{margin-top:10px;background:none;border:none;color:var(--hero-muted);font-size:13px;cursor:pointer;padding:2px 4px;font-family:inherit}
   .meta .mtxt.hecho b{color:#5FD3A6}
   .meta .mbar{
     display:block;height:6px;border-radius:99px;margin-top:7px;
@@ -229,6 +233,8 @@
   #vNom{margin-top:0}
   #vNom small{margin-left:2px}
   .nomt td.menos{color:var(--bad)}
+  .tile .hint .sig.metan{color:var(--ink);font-weight:600}
+  .tile .hint .sig.metan.ok{color:var(--good)}
   .mesesp{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:2px 0 6px}
   .mesesp button{padding:7px 0;border-radius:9px;border:1.5px solid var(--line);background:var(--surface2);
     color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
@@ -485,6 +491,9 @@
     border-radius:14px;font-size:13px;font-weight:700;color:var(--ink);
   }
   .demobar span{flex:1}
+  .demobar .barx{background:none;color:var(--muted);padding:4px 2px;font-size:14px;margin-left:-4px}
+  .copiainfo{font-size:12px;color:var(--muted);text-align:center;margin:10px 4px 0;line-height:1.4}
+  .copiainfo.ok{color:var(--good)}
   .demobar button{
     background:var(--gold);border:none;color:#14222B;border-radius:99px;
     padding:7px 14px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;
@@ -642,6 +651,11 @@
     <span>Estás viendo un mes de ejemplo</span>
     <button type="button" id="btnQuitarEjemplo">Borrar ejemplo</button>
   </div>
+  <div class="demobar" id="copiaBar" role="status" hidden>
+    <span id="copiaBarTxt"></span>
+    <button type="button" id="btnCopiaBar">Guardar copia</button>
+    <button type="button" class="barx" id="cerrarCopiaBar" aria-label="Ahora no">✕</button>
+  </div>
 
   <div class="install" id="installTip" hidden>
     <div><b>Guarda la app en tu pantalla de inicio</b>
@@ -680,6 +694,10 @@
     <button type="button" class="meta" id="btnCobrado" hidden>
       <span class="mtxt" id="cobradoTxt"></span>
     </button>
+    <div class="avisocob" id="avisoCobro" hidden>
+      <button type="button" class="meta" id="btnAvisoCobro"><span class="mtxt" id="avisoCobroTxt"></span></button>
+      <button type="button" class="avx" id="cerrarAvisoCobro" aria-label="Ahora no">✕</button>
+    </div>
     <div class="tip" id="tip" hidden></div>
     <button type="button" class="lev1" id="levs" hidden></button>
     <div class="proj" id="proj" hidden></div>
@@ -797,6 +815,7 @@
     <button id="btnImport">Importar</button>
     <button id="btnWipe" class="danger">Borrar mes</button>
   </div>
+  <p class="copiainfo" id="copiaInfo"></p>
   <input type="file" id="fileImport" accept="application/json" hidden>
 </div>
 
@@ -905,7 +924,8 @@
     <p class="ov-note">Cambia de un mes a otro, así que se guarda mes a mes: el de noviembre no es el de octubre, y al abrir un mes nuevo Ajustes te ofrece el del anterior de un toque. Como se suma al final, va aparte de lo que te deja cada venta y no cambia lo que ganarías subiendo de tramo.</p>
 
     <h4 id="ay-cobrado">Lo que cobraste</h4>
-    <p>En un mes ya cerrado, bajo el incentivo sale <b>¿Cuánto cobraste?</b>: apunta lo que puso la nómina y verás si la app acertó y por cuánto. No cambia ningún cálculo. La gráfica y el total del año usan lo cobrado en los meses que lo tengan, marcado con ✓.</p>
+    <p>En un mes ya cerrado, bajo el incentivo sale <b>¿Cuánto cobraste?</b>: apunta lo que puso la nómina y verás si la app acertó y por cuánto. No cambia el cálculo del incentivo. La gráfica, el total del año y tu nómina usan lo cobrado en los meses que lo tengan, marcado con ✓.</p>
+    <p class="ov-note">Cuando llega la nómina, del último día del mes al 15 del siguiente, el mes en curso te pregunta <b>¿Ya tienes la nómina?</b> y lo apuntas desde ahí, sin cambiar de mes. Si el incentivo se cobra al mes siguiente, pregunta por el del mes anterior. <b>✕</b> deja de preguntar por ese mes.</p>
 
     <h4 id="ay-nomina">Tu nómina</h4>
     <p>La ficha <b>Tu nómina</b> te dice lo que vas a cobrar: tu sueldo fijo más el incentivo del mes, menos la Seguridad Social y el IRPF. El desglose lleva los nombres y el orden de la nómina, para compararla línea a línea, y la ficha enseña el total devengado y el total a deducir, como el pie de la nómina. Pones una vez tu sueldo fijo y tu IRPF, y lo demás lo copias de abajo de tu nómina.</p>
@@ -914,13 +934,15 @@
     <p class="ov-note">El IRPF es el de tu nómina: lo calcula la empresa con lo que ganas en el año y tu situación familiar. La Seguridad Social, si no escribes otra, es la de la ley de cada año y se pone al día sola en enero: en 2026, 4,85 % y 1,65 % (1,70 % con contrato temporal); en 2027, 4,87 %, porque sube el MEI.</p>
     <p class="ov-note">El incentivo es el que calcula la app, o lo que cobraste si lo has apuntado. En el mes en curso es el de hoy, y debajo sale a cuánto llegaría la nómina si sigues a este ritmo. Si tu empresa paga el incentivo al mes siguiente, márcalo: la nómina de noviembre llevará el de octubre.</p>
     <p class="ov-note">Con las pagas extra aparte (si en tu nómina sale «Prorr. paga ext.»), la Seguridad Social se paga cada mes también por la parte de las pagas, y en el mes de cada paga se suma la paga, que solo lleva IRPF. El seguro que la nómina suma y vuelve a restar cotiza, pero no lleva IRPF. Cada línea se redondea al céntimo, como en la nómina.</p>
+    <p class="ov-note"><b>Tu meta:</b> pon cuánto quieres cobrar al mes, neto, y en el mes en curso la ficha te dice cuánto te falta facturar para llegar y cuántos días es eso a tu ritmo. Hace la cuenta al revés: el incentivo que hace falta y la facturación que lo da vendiendo como hasta ahora, con el mismo score por euro y tus porcentajes de CARE y seguros (a principio de mes, los del mes pasado). Las pagas extra no cuentan: en su mes la cumplirían solas. En los meses cerrados te dice si la cumpliste.</p>
     <p class="ov-note">Se guarda desde el mes en que lo pones y los siguientes usan lo mismo: si en enero te cambia el IRPF, lo cambias en enero y los meses de antes se quedan como estaban. Lo que no entra: las horas extra (cotizan aparte), las bajas y un mes que no se trabaja entero.</p>
 
     <h4 id="ay-equipo">Datos de la tienda, con el equipo</h4>
     <p>Reseñas, telefonía, SVT y el objetivo de la tienda son los mismos para todo el equipo. En <b>Objetivos y tienda</b>, uno toca <b>Compartir datos de la tienda</b> y lo manda por WhatsApp; los demás copian el mensaje y tocan <b>Pegar de un compañero</b>, y se rellena solo. Tu objetivo no viaja.</p>
 
     <h4 id="ay-copia">Tu copia de seguridad</h4>
-    <p>Tus ventas solo están en este móvil. <b>Guardar copia</b>, abajo del todo, te deja mandártela por WhatsApp o correo, o guardarla en iCloud, y la app te lo recuerda cada dos semanas. Si cambias de móvil, o pasas de Safari a la app instalada, la recuperas con <b>Importar</b>.</p>
+    <p>Tus ventas solo están en este móvil. <b>Guardar copia</b>, abajo del todo, te deja mandártela por WhatsApp o correo, o guardarla en iCloud. Si cambias de móvil, o pasas de Safari a la app instalada, la recuperas con <b>Importar</b>.</p>
+    <p class="ov-note">La app pide al móvil que no borre tus datos aunque se quede sin espacio, y te avisa arriba cuando hay algo que perder: al acabar un mes que no está en ninguna copia, si llevas 30 ventas sin copia o si la última tiene más de dos semanas. <b>✕</b> lo deja hasta mañana. Debajo de los botones ves cuándo fue tu última copia y cuántas ventas hay desde entonces.</p>
   </div>
   <button class="mclose" onclick="dlgInfo.close()">Entendido</button>
 </dialog>
@@ -1105,6 +1127,10 @@
       <button type="button" data-v="0">El de este mes</button>
       <button type="button" data-v="1">El del mes anterior</button>
     </div>
+    <h4>Tu meta</h4>
+    <div class="ov-field"><label for="nomMeta">Quiero cobrar al mes (€ netos)</label><input id="nomMeta" type="text" inputmode="decimal" placeholder="—" class="ancho"></div>
+    <p class="ov-note">La app te dice cuánto te falta vender para llegar. Sin contar las pagas extra.</p>
+    <p class="ov-note p4r" id="nomMetaRes"></p>
     <h4 id="nomSoloTit">Solo en la nómina de este mes</h4>
     <div class="ov-field"><label for="nomOtros">Otros conceptos (€)</label><input id="nomOtros" type="text" inputmode="decimal" placeholder="0"></div>
     <p class="ov-note">Lo que cobres este mes además de lo de siempre: horas complementarias, festivos trabajados, atrasos… Cotiza y lleva IRPF.</p>
@@ -1178,6 +1204,9 @@
     <h3>Novedades</h3>
     <p class="sub">Lo que ha cambiado en la app desde la última vez.</p>
     <ul class="nov">
+      <li data-v="2026-11g"><span>🎯</span><div><b>Tu meta de nómina.</b> Dile a la app cuánto quieres cobrar y te dice cuánto te falta facturar, y cuántos días es a tu ritmo.</div></li>
+      <li data-v="2026-11g"><span>💵</span><div><b>¿Ya tienes la nómina?</b> Cuando llega, la app te pregunta lo que cobraste de incentivo, para saber si acierta.</div></li>
+      <li data-v="2026-11g"><span>💾</span><div><b>Tus datos, más seguros.</b> La app pide al móvil que no los borre y te avisa de guardar copia cuando hay algo que perder, como al acabar el mes.</div></li>
       <li data-v="2026-11f"><span>🧾</span><div><b>La nómina, para cualquier contrato.</b> Temporal o indefinido, pagas extra en los meses que te toquen y lo que cobres o te quiten solo un mes. La Seguridad Social se pone al día sola cada enero.</div></li>
       <li data-v="2026-11e"><span>💶</span><div><b>Tu nómina.</b> Pon tu sueldo fijo y tu IRPF y verás lo que vas a cobrar este mes, con tus incentivos, la Seguridad Social y las pagas extra, línea a línea como en tu nómina.</div></li>
       <li data-v="2026-11d"><span>⚠️</span><div><b>Si una venta te va a bajar el incentivo, lo sabes antes.</b> Una unidad sin CARE o sin seguro justo en el límite de un tramo baja todo el mes: al apuntarla, la app te dice cuánto y lo que te sumaría con el servicio.</div></li>
@@ -1824,6 +1853,8 @@
     renderTrend();
     // Lo que vaya a hacer la venta a medio apuntar depende de cómo esté el mes
     pintarEfecto();
+    pintarCopia();
+    pintarAvisoCobro();
   }
 
   // Días trabajados y por trabajar de un mes, y adónde llegaría el incentivo a
@@ -2296,29 +2327,73 @@
     t.innerHTML="Cobraste <b>"+fmtEUR.format(cob)+"</b>"+(igual?" · justo lo que calculó la app ✓"
       :", <b>"+fmtEUR.format(Math.abs(dif))+(dif>0?" más":" menos")+"</b> de lo que calculó la app ("+fmtEUR.format(c.total)+")");
   }
+  // El mes del que se apunta lo cobrado: el que estás viendo, o el que pregunta
+  // el aviso de "¿Ya tienes la nómina?" desde el mes en curso
+  let cobMes={y:0,m:0};
   function pintarCobNota(){
-    const c=computeMonth(view.y,view.m), v=parseDec($("cobInput").value);
+    const c=computeMonth(cobMes.y,cobMes.m), v=parseDec($("cobInput").value);
     let txt="La app calculó "+fmtEUR.format(c.total)+(c.plus>0?", con "+fmtEUR0.format(c.plus)+" de plus":"")+".";
     if(!isNaN(v)){ const d=round2(v-c.total); txt+=Math.abs(d)<0.01?" Coincide ✓":" Cobraste "+fmtEUR.format(Math.abs(d))+(d>0?" más.":" menos."); }
     $("cobNota").textContent=txt;
   }
-  $("btnCobrado").onclick=()=>{
-    const cob=cobradoDe(monthKey(view.y,view.m));
-    $("cobMes").textContent=monthName(view.y,view.m)+". Solo sirve para comparar con lo que calculó la app: no cambia ningún cálculo. Vacío, se quita.";
+  function abrirCobrado(y,m){
+    cobMes={y,m};
+    const cob=cobradoDe(monthKey(y,m));
+    $("cobMes").textContent="Incentivo de "+monthName(y,m).toLowerCase()+". Sirve para ver si la app acierta, y tu nómina lo usa en vez del calculado. Vacío, se quita.";
     $("cobInput").value=cob==null?"":String(cob).replace(".",",");
     pintarCobNota();
     document.getElementById("dlgCobrado").showModal();
-  };
+    $("cobInput").focus();
+  }
+  $("btnCobrado").onclick=()=>abrirCobrado(view.y,view.m);
   $("cobInput").addEventListener("input",pintarCobNota);
   $("cobInput").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); $("cobGuardar").click(); } });
   $("cobCancelar").onclick=()=>document.getElementById("dlgCobrado").close();
   $("cobGuardar").onclick=()=>{
-    const mk=monthKey(view.y,view.m), v=parseDec($("cobInput").value);
+    const mk=monthKey(cobMes.y,cobMes.m), v=parseDec($("cobInput").value);
     const o=state.overrides[mk]=state.overrides[mk]||{};
     if(isNaN(v)||v<0) delete o.cobrado; else o.cobrado=Math.round(v*100)/100;
     if(!Object.keys(o).length) delete state.overrides[mk];
     save(); document.getElementById("dlgCobrado").close(); render();
     toast(o.cobrado!=null?"Apuntado ✓":"Quitado");
+  };
+
+  /* ===== ¿Ya tienes la nómina? ===== */
+  // Cuando llega la nómina (del último día de su mes al día 15 del siguiente),
+  // el mes en curso pregunta lo que se cobró de incentivo en ella: así la app
+  // sabe si acierta y tu nómina usa lo de verdad. Se pregunta por un solo mes,
+  // el de la última nómina, y "Ahora no" lo deja estar.
+  const COBRO_VISTO="incentivos:cobroVisto";
+  function cobroPendiente(){
+    const y=now.getFullYear(), m=now.getMonth(), dia=now.getDate();
+    const ultimo=dia===new Date(y,m+1,0).getDate();
+    // La nómina que acaba de llegar: la de este mes el último día, o la del anterior
+    const P=ultimo?new Date(y,m,1):(dia<=15?new Date(y,m-1,1):null);
+    if(!P) return null;
+    // Lleva el incentivo de su mes, o el del anterior si se cobra al mes siguiente
+    const N=nominaDe(monthKey(P.getFullYear(),P.getMonth()));
+    const M=new Date(P.getFullYear(),P.getMonth()-(N&&N.desfase?1:0),1);
+    const mk=monthKey(M.getFullYear(),M.getMonth());
+    if(cobradoDe(mk)!=null) return null;
+    let visto=""; try{ visto=localStorage.getItem(COBRO_VISTO)||""; }catch(e){}
+    if(visto===mk) return null;
+    const c=computeMonth(M.getFullYear(),M.getMonth());
+    if(!c.ventas.some(v=>!v.demo)&&!(c.ov.fact>0)) return null;
+    return {y:M.getFullYear(),m:M.getMonth(),mk,py:P.getFullYear(),pm:P.getMonth()};
+  }
+  function pintarAvisoCobro(){
+    const box=$("avisoCobro");
+    const p=(view.y===now.getFullYear()&&view.m===now.getMonth())?cobroPendiente():null;
+    box.hidden=!p;
+    if(!p) return;
+    const nom=nombreMes(p.py,p.pm), inc=nombreMes(p.y,p.m);
+    $("avisoCobroTxt").innerHTML="💵 ¿Ya tienes la nómina de "+nom+"? <b>Apunta el incentivo"+(inc!==nom?" de "+inc:"")+" que cobraste</b>";
+    box.dataset.y=p.y; box.dataset.m=p.m; box.dataset.mk=p.mk;
+  }
+  $("btnAvisoCobro").onclick=()=>{ const b=$("avisoCobro").dataset; abrirCobrado(+b.y,+b.m); };
+  $("cerrarAvisoCobro").onclick=()=>{
+    try{ localStorage.setItem(COBRO_VISTO,$("avisoCobro").dataset.mk); }catch(e){}
+    $("avisoCobro").hidden=true;
   };
 
   /* ===== Tu nómina ===== */
@@ -2340,7 +2415,7 @@
     if(!o||typeof o!=="object") return null;
     const n=v=>(v===""||v==null||!isFinite(Number(v)))?null:Number(v);
     const pct=v=>{ v=n(v); return v!=null&&v>=0&&v<100?v:null; };
-    const fijo=n(o.fijo), paga=n(o.paga), seguro=n(o.seguro), irpf=pct(o.irpf);
+    const fijo=n(o.fijo), paga=n(o.paga), seguro=n(o.seguro), irpf=pct(o.irpf), meta=n(o.meta);
     if(!(fijo>0)) return null;
     // Las primeras guardaban las pagas como "extras": 6 o 7 era la de verano
     // en junio o en julio, y la otra en diciembre
@@ -2365,7 +2440,9 @@
       // Un seguro que la nómina suma y vuelve a restar: cotiza pero no lleva IRPF
       seguro:seguro>0?round2(seguro):0,
       // 1 = en la nómina va el incentivo del mes anterior
-      desfase:o.desfase?1:0};
+      desfase:o.desfase?1:0,
+      // Lo que quieres cobrar al mes, neto y sin pagas extra
+      meta:meta>0?round2(meta):null};
   }
   function nominaDe(mk){
     const N=state.nomina;
@@ -2397,11 +2474,12 @@
   // - Los otros conceptos del mes cotizan y llevan IRPF; los otros descuentos
   //   solo bajan el líquido.
   // - Cada línea se queda en el céntimo, redondeando.
-  function cuentaNomina(N,inc,y,m,X){
+  // sinPaga: la de un mes normal aunque toque paga (la base no cambia por ella)
+  function cuentaNomina(N,inc,y,m,X,sinPaga){
     X=X||{otros:0,desc:0};
     const tcc=N.cc!=null?N.cc:ccLey(y), tdes=N.des!=null?N.des:desLey(N.temporal);
     const imp=N.paga>0?N.paga:N.fijo, seg=N.seguro||0;
-    const paga=N.meses.includes(m+1)?imp:0;
+    const paga=(!sinPaga&&N.meses.includes(m+1))?imp:0;
     const prorrata=N.meses.length?round2(imp*N.meses.length/12):0;
     const bruto=round2(N.fijo+paga+inc+seg+X.otros);
     const baseSS=round2(N.fijo+inc+seg+X.otros+prorrata);
@@ -2424,9 +2502,81 @@
     const cob=cobradoDe(ci.mk);
     const r=cuentaNomina(N,cob!=null?cob:ci.total,y,m,X);
     r.iy=iy; r.im=im; r.cob=cob; r.plus=ci.plus;
+    r.netoMeta=r.paga?cuentaNomina(N,r.inc,y,m,X,true).neto:r.neto;
     const rm=cob==null?ritmoMes(ci,iy,im):null;
     if(rm&&rm.cierre!=null) r.proy=cuentaNomina(N,rm.cierre,y,m,X);
     return r;
+  }
+  /* La meta: lo que quieres cobrar al mes. En el mes en curso, la cuenta al
+     revés: el incentivo que hace falta para que la nómina que lo lleva llegue,
+     y la facturación que da ese incentivo vendiendo como hasta ahora (el score
+     crece con lo facturado y los porcentajes de CARE y seguros se quedan). Las
+     pagas extra no cuentan: en su mes, la cumplirían solas. Nd y Xd son lo que
+     hay escrito en el diálogo, para verlo antes de guardar. */
+  function mezcla(c,y,m){
+    const de=x=>({ratio:x.fact>0?x.score/x.fact:0,pc:x.pctCare,ps:x.pctSeg});
+    if(c.nAt>=5) return de(c);
+    // Con pocas ventas todavía, como el mes pasado
+    const d=new Date(y,m-1,1), a=computeMonth(d.getFullYear(),d.getMonth());
+    if(a.nAt>=5&&a.fact>0) return Object.assign(de(a),{mes:nombreMes(d.getFullYear(),d.getMonth())});
+    return de(c);
+  }
+  function estadoMeta(c,Nd,Xd){
+    const {y,m}=mesDeKey(c.mk), Nm=Nd||nominaDe(c.mk);
+    if(!Nm||!(Nm.meta>0)) return null;
+    const meta=Nm.meta;
+    // Un mes cerrado, o con lo cobrado apuntado, ya no se mueve: se compara
+    if(!(y===now.getFullYear()&&m===now.getMonth())||cobradoDe(c.mk)!=null){
+      const r=nominaMes(y,m,Nm,c,Xd);
+      return {meta,fija:true,neto:r.netoMeta,falta:round2(meta-r.netoMeta)};
+    }
+    // La nómina que lleva el incentivo de este mes: esta, o la del mes siguiente
+    const P=new Date(y,m+(Nm.desfase?1:0),1), py=P.getFullYear(), pm=P.getMonth(), pk=monthKey(py,pm);
+    const N=Nd||nominaDe(pk)||Nm, X=pk===c.mk&&Xd?Xd:nomDelMes(pk);
+    const neto=inc=>cuentaNomina(N,inc,py,pm,X,true).neto;
+    const r={meta,py,pm,otra:pk!==c.mk,paga:N.meses.includes(pm+1)};
+    if(neto(0)>=meta) return Object.assign(r,{soloFijo:true});
+    if(neto(c.total)>=meta) return Object.assign(r,{hecha:true});
+    // El incentivo que hace falta, al céntimo. Cada descuento se redondea por
+    // su cuenta, así que un céntimo más de incentivo puede dejar el neto un
+    // céntimo por debajo: con 3 de margen, pasada la cifra ya no se descumple
+    const obj=meta+0.03;
+    let lo=c.total, hi=Math.max(1000,c.total*2);
+    while(neto(hi)<obj&&hi<1e7) hi*=2;
+    if(neto(hi)<obj) return Object.assign(r,{imposible:true});
+    while(hi-lo>0.004){ const x=(lo+hi)/2; if(neto(x)>=obj) hi=x; else lo=x; }
+    const inc=Math.ceil(hi*100-1e-6)/100;
+    // Y la facturación que lo da, al euro
+    const mz=mezcla(c,y,m);
+    // Sin ventas ni este mes ni el pasado no hay con qué calcularlo
+    if(!c.fact&&!mz.mes) return Object.assign(r,{sinDatos:true});
+    const tot=f=>computeTotals(f,c.score+(f-c.fact)*mz.ratio,mz.pc,mz.ps,c.F,c.X).total;
+    let flo=c.fact, fhi=Math.max(20000,c.fact*2);
+    while(tot(fhi)<inc&&fhi<1e9) fhi*=2;
+    if(tot(fhi)<inc) return Object.assign(r,{imposible:true});
+    while(fhi-flo>0.5){ const x=(flo+fhi)/2; if(tot(x)>=inc) fhi=x; else flo=x; }
+    const rm=ritmoMes(c,y,m);
+    return Object.assign(r,{inc,falta:Math.max(1,Math.ceil(fhi-c.fact)),comoMes:mz.mes,
+      ritmo:c.fact>0?c.fact/rm.hechos:0,quedan:rm.quedan});
+  }
+  function textoMeta(e){
+    const meta=eurN(e.meta);
+    if(e.fija) return e.falta<=0.005?"🎯 Meta de "+meta+": cumplida ✓"
+      :"🎯 Meta de "+meta+": te quedaste a "+fmtEUR.format(e.falta);
+    if(e.soloFijo) return "🎯 Con el fijo ya llegas a tus "+meta;
+    if(e.hecha) return "🎯 ¡Meta de "+meta+" cumplida!";
+    const para="🎯 Para cobrar "+meta+(e.otra?" en la nómina de "+nombreMes(e.py,e.pm):"");
+    if(e.imposible) return para+" no salen las cuentas con tus ventas de este mes";
+    if(e.sinDatos) return para+": apunta tus primeras ventas y te digo cuánto te falta";
+    let t=para+": te faltan <b>"+fmtEUR0.format(e.falta)+"</b> de facturación";
+    if(e.quedan>0){
+      const dias=e.ritmo>0?Math.ceil(e.falta/e.ritmo):Infinity;
+      t+=dias<=e.quedan?(dias===1?", un día a tu ritmo":", unos "+dias+" días a tu ritmo")
+        :", "+fmtEUR0.format(e.falta/e.quedan)+"/día los "+e.quedan+(e.quedan===1?" día":" días")+" que quedan";
+    }
+    if(e.comoMes) t+=" (vendiendo como en "+e.comoMes+")";
+    if(e.paga) t+=" (sin la paga extra)";
+    return t;
   }
   // Euros sin ",00" cuando son redondos: "1.300 €", pero "275,62 €"
   const eurN=v=>Math.abs(v-Math.round(v))<0.005?fmtEUR0.format(v):fmtEUR.format(v);
@@ -2448,6 +2598,8 @@
     h.innerHTML="Devengado "+fmtEUR.format(r.bruto)+" − a deducir "+fmtEUR.format(r.deducir)
       +'<span class="sig">Incentivo de '+nombreMes(r.iy,r.im)+": "+eurN(r.inc)+(r.cob!=null?", el cobrado":"")+"</span>"
       +(r.proy?'<span class="sig">A este ritmo, a fin de mes: <b>~'+fmtEUR0.format(r.proy.neto)+"</b></span>":"");
+    const e=estadoMeta(c);
+    if(e) h.innerHTML+='<span class="sig metan'+((e.hecha||e.soloFijo||(e.fija&&e.falta<=0.005))?" ok":"")+'">'+textoMeta(e)+"</span>";
   }
 
   let nomTemporal=0, nomPagas=0, nomMeses=[], nomDesfase=0;
@@ -2463,7 +2615,7 @@
   function borradorNom(){
     const v=id=>{ const x=parseDec($(id).value); return isNaN(x)?null:x; };
     return limpiaNom({v:2,fijo:v("nomFijo"),irpf:v("nomIrpf"),cc:v("nomCc"),des:v("nomDes"),temporal:nomTemporal,
-      meses:nomPagas?nomMeses:[],paga:nomPagas?v("nomPaga"):null,seguro:v("nomSeguro"),desfase:nomDesfase});
+      meses:nomPagas?nomMeses:[],paga:nomPagas?v("nomPaga"):null,seguro:v("nomSeguro"),desfase:nomDesfase,meta:v("nomMeta")});
   }
   function borradorMes(){
     const v=id=>{ const x=parseDec($(id).value); return isNaN(x)||x<0?0:round2(x); };
@@ -2481,6 +2633,7 @@
     $("nomPaga").value=N?f(N.paga):"";
     $("nomSeguro").value=N?f(N.seguro):"";
     $("nomOtros").value=f(X.otros); $("nomDesc").value=f(X.desc);
+    $("nomMeta").value=N?f(N.meta):"";
     nomTemporal=N?N.temporal:0; nomDesfase=N?N.desfase:0;
     nomPagas=N&&N.meses.length?1:0;
     // Si aún no hay pagas aparte, se proponen julio y diciembre, lo más común
@@ -2508,7 +2661,10 @@
     $("nomSsNota").textContent="Vacíos, la app pone los de la ley de cada año: en "+view.y+", "+p2(lc)+" % y "+p2(ld)
       +" %. Vienen abajo en tu nómina: si pone otros, escríbelos.";
     $("nomPaga").placeholder=N?String(N.fijo).replace(".",","):"—";
+    $("nomMetaRes").innerHTML="";
     if(!N){ t.innerHTML=""; nota.textContent="Pon tu sueldo fijo y verás aquí tu nómina, con tus incentivos."; return; }
+    const em=estadoMeta(computeMonth(view.y,view.m),N,borradorMes());
+    if(em) $("nomMetaRes").innerHTML=textoMeta(em).replace(/^🎯 /,"");
     // Los porcentajes de la nómina llevan dos decimales: 4,85 %, 12,37 %
     const r=nominaMes(view.y,view.m,N,null,borradorMes()), pct=p=>p2(p)+"&nbsp;%";
     // Los mismos nombres y en el mismo orden que la nómina, para compararla línea a línea
@@ -2541,7 +2697,7 @@
     nomMeses=nomMeses.includes(m)?nomMeses.filter(x=>x!==m):nomMeses.concat(m).sort((a,b)=>a-b);
     pintarMesesPaga(); pintarBorradorNom();
   };
-  ["nomFijo","nomIrpf","nomCc","nomDes","nomPaga","nomSeguro","nomOtros","nomDesc"].forEach(id=>{
+  ["nomFijo","nomIrpf","nomCc","nomDes","nomPaga","nomSeguro","nomOtros","nomDesc","nomMeta"].forEach(id=>{
     $(id).addEventListener("input",pintarBorradorNom);
     $(id).addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); $("nomGuardar").click(); } });
   });
@@ -2563,7 +2719,7 @@
     // Si es lo mismo que ya venía de un mes anterior, no hace falta apuntarlo aquí
     const ant=nominaDe(mk);
     const mismo=ant&&ant.desde<mk&&ant.meses.join()===N.meses.join()
-      &&["fijo","irpf","cc","des","temporal","paga","seguro","desfase"].every(k=>ant[k]===N[k]);
+      &&["fijo","irpf","cc","des","temporal","paga","seguro","desfase","meta"].every(k=>ant[k]===N[k]);
     if(!mismo) state.nomina[mk]=N;
     // Lo de solo este mes va con el mes, como lo cobrado
     const o=state.overrides[mk]=state.overrides[mk]||{};
@@ -3505,6 +3661,7 @@
       nv.items.forEach(it=>{ if(it.n) state.usos[it.n]=(state.usos[it.n]||0)+1; });
     }
     save();
+    pedirPersistencia();
     view={y:d.getFullYear(),m:d.getMonth()};
     resetForm(); render();
     avisar(pre,nv);
@@ -3931,7 +4088,7 @@
 
   $("btnExport").onclick=async ()=>{
     const json=JSON.stringify(state,null,2), nombre="incentivos-"+todayISO()+".json";
-    const hecho=msg=>{ state.lastExport=todayISO(); save(); toast(msg); };
+    const hecho=msg=>{ state.lastExport=todayISO(); state.lastExportTs=Date.now(); save(); pintarCopia(); toast(msg); };
     // En el móvil, la hoja de compartir: te la mandas por WhatsApp o correo, o la
     // guardas en iCloud. Lo que protege los datos es que la copia salga del móvil;
     // una descarga en la app instalada del iPhone se queda a medias.
@@ -3981,7 +4138,7 @@
         const ventas=sanitizeVentas(d.ventas);
         if(await ask("Importar copia","Se importarán "+ventas.length+" ventas y reemplazarán los datos actuales de este dispositivo.","Importar")){
           const snap=snapshot();
-          state={ventas,overrides:(d.overrides&&typeof d.overrides==="object")?d.overrides:{},lastExport:d.lastExport,usos:(d.usos&&typeof d.usos==="object")?d.usos:{},libro:(d.libro>=0&&d.libro<=6)?Math.round(d.libro):undefined,iva:(d.iva>=0&&d.iva<100)?Number(d.iva):undefined,plus:(d.plus>0)?Number(d.plus):undefined,delegacion:["grande","mediana","pequena"].includes(d.delegacion)?d.delegacion:undefined,tema:(d.tema==="light"||d.tema==="dark")?d.tema:undefined,nomina:nominasDeCopia(d.nomina),propios:Array.isArray(d.propios)?d.propios.filter(x=>x&&typeof x.n==="string").map(x=>({n:x.n,p:Number(x.p)||0,s:Number(x.s)||0,c:(x.c==="c"||x.c==="g")?x.c:"",sku:typeof x.sku==="string"?x.sku:""})):[]};
+          state={ventas,overrides:(d.overrides&&typeof d.overrides==="object")?d.overrides:{},lastExport:d.lastExport,lastExportTs:Number(d.lastExportTs)>0?Number(d.lastExportTs):undefined,usos:(d.usos&&typeof d.usos==="object")?d.usos:{},libro:(d.libro>=0&&d.libro<=6)?Math.round(d.libro):undefined,iva:(d.iva>=0&&d.iva<100)?Number(d.iva):undefined,plus:(d.plus>0)?Number(d.plus):undefined,delegacion:["grande","mediana","pequena"].includes(d.delegacion)?d.delegacion:undefined,tema:(d.tema==="light"||d.tema==="dark")?d.tema:undefined,nomina:nominasDeCopia(d.nomina),propios:Array.isArray(d.propios)?d.propios.filter(x=>x&&typeof x.n==="string").map(x=>({n:x.n,p:Number(x.p)||0,s:Number(x.s)||0,c:(x.c==="c"||x.c==="g")?x.c:"",sku:typeof x.sku==="string"?x.sku:""})):[]};
           migrarBases();
           migrarPlus();
           construirIndice();
@@ -4045,15 +4202,74 @@
     $("installTip").hidden=true;
     try{ localStorage.setItem("incentivos:tip","off"); }catch(e){}
   };
-  // Recordatorio de copia si hace más de dos semanas (o nunca) y ya hay ventas apuntadas.
-  // Espera un poco y no pisa un aviso en curso: es lo menos urgente de la app.
-  setTimeout(()=>{
-    if(!state.ventas.length) return;
-    if(document.getElementById("toast").classList.contains("show")) return;
-    const last=state.lastExport;
-    const days=last?(Date.now()-new Date(last+"T12:00:00").getTime())/86400000:999;
-    if(days>14) toast("Guarda una copia de tus ventas","Guardar",()=>$("btnExport").click(),8000);
-  },9000);
+  /* ===== Que no se pierdan los datos ===== */
+  // Tus ventas solo están en este móvil. Dos cosas los protegen: pedir al
+  // navegador que no los borre si se queda sin espacio, y que haya copias.
+  // En la app instalada lo primero suele concederse sin preguntar; se pide
+  // cuando ya hay ventas, una vez por sesión.
+  let persistPedida=false;
+  function pedirPersistencia(){
+    if(persistPedida||!state.ventas.some(v=>!v.demo)) return;
+    persistPedida=true;
+    try{
+      const st=navigator.storage;
+      if(st&&st.persist&&st.persisted) st.persisted().then(ya=>ya||st.persist()).catch(()=>{});
+    }catch(e){}
+  }
+  // Cuándo fue la última copia. Las de antes solo guardaban el día: cuenta
+  // su final, para no dar por nuevas las ventas de ese mismo día.
+  function ultimaCopiaTs(){
+    if(Number(state.lastExportTs)>0) return Number(state.lastExportTs);
+    return state.lastExport?new Date(state.lastExport+"T23:59:59").getTime():0;
+  }
+  // Las ventas que no están en ninguna copia (las de ejemplo no cuentan)
+  function sinCopia(){
+    const t=ultimaCopiaTs();
+    return state.ventas.filter(v=>!v.demo&&(!t||(Number(v.ts)||0)>t));
+  }
+  // Por qué toca guardar copia ahora, o null. El aviso sale cuando hay algo
+  // que perder de verdad, no cada vez que se abre la app:
+  // - un mes ya cerrado con ventas que no están en ninguna copia;
+  // - 30 ventas o más sin copia;
+  // - nunca se ha hecho y ya hay 5 ventas, o la primera tiene una semana;
+  // - la última tiene más de dos semanas y desde entonces hay ventas nuevas.
+  const AVISO_COPIA="incentivos:copiaAviso";
+  function motivoCopia(){
+    const nuevas=sinCopia();
+    if(!nuevas.length) return null;
+    const t=ultimaCopiaTs(), hoyMk=monthKey(now.getFullYear(),now.getMonth());
+    const cerrado=nuevas.map(v=>String(v.date).slice(0,7)).filter(k=>k<hoyMk).sort().pop();
+    if(cerrado){
+      const {y,m}=mesDeKey(cerrado), mes=nombreMes(y,m);
+      return "💾 "+mes.charAt(0).toUpperCase()+mes.slice(1)+" ya está cerrado: guarda la copia del mes";
+    }
+    if(nuevas.length>=30) return "💾 Tienes "+nuevas.length+" ventas sin copia";
+    if(!t){
+      const primera=Math.min(...nuevas.map(v=>Number(v.ts)||Date.now()));
+      return (nuevas.length>=5||Date.now()-primera>7*86400000)?"💾 Aún no has guardado ninguna copia de tus ventas":null;
+    }
+    const dias=Math.floor((Date.now()-t)/86400000);
+    return dias>14?"💾 Hace "+dias+" días de tu última copia":null;
+  }
+  function pintarCopia(){
+    const motivo=motivoCopia();
+    let quitado=""; try{ quitado=localStorage.getItem(AVISO_COPIA)||""; }catch(e){}
+    $("copiaBar").hidden=!motivo||quitado===todayISO();
+    if(motivo) $("copiaBarTxt").textContent=motivo;
+    // Abajo, junto a Guardar copia: cuándo fue la última y si falta algo
+    const info=$("copiaInfo"), t=ultimaCopiaTs(), n=sinCopia().length;
+    info.className="copiainfo"+(t&&!n?" ok":"");
+    info.textContent=!state.ventas.some(v=>!v.demo)?""
+      :!t?"Aún no has guardado ninguna copia: tus ventas solo están en este móvil."
+      :"Última copia: "+new Date(t).toLocaleDateString("es-ES",{day:"numeric",month:"long"})
+        +(n?" · "+n+(n===1?" venta nueva":" ventas nuevas")+" desde entonces":" · está todo a salvo ✓");
+  }
+  $("btnCopiaBar").onclick=()=>$("btnExport").click();
+  // "Ahora no": hasta mañana
+  $("cerrarCopiaBar").onclick=()=>{
+    try{ localStorage.setItem(AVISO_COPIA,todayISO()); }catch(e){}
+    $("copiaBar").hidden=true;
+  };
 
   /* ===== Al volver a la app ===== */
   // En el iPhone la app instalada se queda abierta en segundo plano días enteros.
@@ -4117,7 +4333,7 @@
   // es de este móvil y no viaja en las copias.
   // Cada novedad lleva la versión en que salió (data-v); se enseñan las que
   // son más nuevas que lo último visto
-  const NOVEDADES="2026-11f";
+  const NOVEDADES="2026-11g";
   const NOV_KEY="incentivos:novedades";
   function verNovedades(estrena){
     let visto="";
@@ -4147,6 +4363,7 @@
   migrarPlus();
   resetForm();
   render();
+  pedirPersistencia();
   if(corregidos) toast(corregidos+" apunte"+(corregidos===1?"":"s")+" corregido"+(corregidos===1?"":"s")+" a Libre",null,null,5000);
   else if(borrador&&restaurarBorrador(borrador)) toast("Recuperado lo que estabas apuntando");
   // A quien estrena la app se le dan por vistas ya, al abrir; a los demás se
