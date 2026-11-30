@@ -225,6 +225,14 @@
   .p4c.lo{background:color-mix(in srgb,var(--bad) 10%,transparent);border-color:color-mix(in srgb,var(--bad) 38%,transparent)}
   .p4c.lo .m{color:var(--bad)}
   .p4c.eq .m{color:var(--ink)}
+  /* Tu nómina: el neto en grande y, debajo, de dónde sale */
+  #vNom{margin-top:0}
+  #vNom small{margin-left:2px}
+  .nomt td.menos{color:var(--bad)}
+  .nomt tr.tot td{font-weight:800;border-top:1.5px solid var(--ink);border-bottom:none}
+  .nomt tr.liq td{font-size:15.5px;font-weight:800;border-top:1.5px solid var(--ink);border-bottom:none}
+  .nomt tr.liq td:last-child{color:var(--good)}
+  .nomt .det{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
   .mbody .p4lbl{margin:2px 0 6px}
   .mbody .p4r{margin:6px 0 0;min-height:18px}
   .mbody .p4r b{color:var(--ink);white-space:nowrap}
@@ -708,6 +716,12 @@
       <div class="hint" id="hP4"></div>
       <button class="pencil" id="editP4" aria-label="Poner los datos de este mes">✎</button>
     </div>
+    <div class="tile wide" id="tileNom" role="button" tabindex="0" aria-label="Tu nómina de este mes">
+      <div class="t"><span class="tname" id="nomTitulo">Tu nómina</span></div>
+      <div class="v num" id="vNom" hidden></div>
+      <div class="hint" id="hNom"></div>
+      <button class="pencil" id="editNom" aria-label="Poner tu sueldo y tu IRPF">✎</button>
+    </div>
   </section>
 
   <section class="card" id="formCard">
@@ -790,7 +804,7 @@
 
     <nav class="indice" aria-label="Índice de la ayuda">
       <p><b>La fórmula</b><button type="button" data-ir="ay-p1">Parte 1</button><button type="button" data-ir="ay-p2">Parte 2</button><button type="button" data-ir="ay-p3">Parte 3</button><button type="button" data-ir="ay-p4">Parte 4</button><button type="button" data-ir="ay-ej">Ejemplos</button></p>
-      <p><b>Usar la app</b><button type="button" data-ir="ay-obj">Objetivo</button><button type="button" data-ir="ay-subir">Para subir</button><button type="button" data-ir="ay-ritmo">Ritmo</button><button type="button" data-ir="ay-proy">Proyección</button><button type="button" data-ir="ay-aporta">Lo que te deja</button><button type="button" data-ir="ay-baja">Si una venta te baja</button><button type="button" data-ir="ay-sueltos">Sueltos</button><button type="button" data-ir="ay-varios">Varios productos</button><button type="button" data-ir="ay-uds">Varias unidades</button><button type="button" data-ir="ay-iva">IVA</button><button type="button" data-ir="ay-propios">Tus productos</button><button type="button" data-ir="ay-precios">Precios</button><button type="button" data-ir="ay-siempre">Lo de siempre</button><button type="button" data-ir="ay-escapadas">Se escaparon</button><button type="button" data-ir="ay-mespasado">Mes pasado</button><button type="button" data-ir="ay-plus">Plus</button><button type="button" data-ir="ay-cobrado">Lo cobrado</button><button type="button" data-ir="ay-equipo">Equipo</button><button type="button" data-ir="ay-copia">Copia</button></p>
+      <p><b>Usar la app</b><button type="button" data-ir="ay-obj">Objetivo</button><button type="button" data-ir="ay-subir">Para subir</button><button type="button" data-ir="ay-ritmo">Ritmo</button><button type="button" data-ir="ay-proy">Proyección</button><button type="button" data-ir="ay-aporta">Lo que te deja</button><button type="button" data-ir="ay-baja">Si una venta te baja</button><button type="button" data-ir="ay-sueltos">Sueltos</button><button type="button" data-ir="ay-varios">Varios productos</button><button type="button" data-ir="ay-uds">Varias unidades</button><button type="button" data-ir="ay-iva">IVA</button><button type="button" data-ir="ay-propios">Tus productos</button><button type="button" data-ir="ay-precios">Precios</button><button type="button" data-ir="ay-siempre">Lo de siempre</button><button type="button" data-ir="ay-escapadas">Se escaparon</button><button type="button" data-ir="ay-mespasado">Mes pasado</button><button type="button" data-ir="ay-plus">Plus</button><button type="button" data-ir="ay-cobrado">Lo cobrado</button><button type="button" data-ir="ay-nomina">Nómina</button><button type="button" data-ir="ay-equipo">Equipo</button><button type="button" data-ir="ay-copia">Copia</button></p>
     </nav>
 
     <h4 id="ay-p1">Parte 1 · Cuantitativa (ventas)</h4>
@@ -888,6 +902,13 @@
 
     <h4 id="ay-cobrado">Lo que cobraste</h4>
     <p>En un mes ya cerrado, bajo el incentivo sale <b>¿Cuánto cobraste?</b>: apunta lo que puso la nómina y verás si la app acertó y por cuánto. No cambia ningún cálculo. La gráfica y el total del año usan lo cobrado en los meses que lo tengan, marcado con ✓.</p>
+
+    <h4 id="ay-nomina">Tu nómina</h4>
+    <p>La ficha <b>Tu nómina</b> te dice lo que vas a cobrar: tu sueldo fijo más el incentivo del mes, menos la Seguridad Social y el IRPF. El desglose lleva los nombres y el orden de la nómina, para compararla línea a línea. Pones una vez tu sueldo fijo y tu IRPF, y lo demás lo copias de abajo de tu nómina.</p>
+    <p class="num">Fijo 1.100 € + incentivo 300 € = 1.400 € devengados − 67,90 € (4,85 %) − 23,10 € (1,65 %) − 140 € de IRPF (10 %) = <b>1.169,00 €</b></p>
+    <p class="ov-note">El incentivo es el que calcula la app, o lo que cobraste si lo has apuntado. En el mes en curso es el de hoy, y debajo sale a cuánto llegaría la nómina si sigues a este ritmo. Si tu empresa paga el incentivo al mes siguiente, márcalo: la nómina de noviembre llevará el de octubre.</p>
+    <p class="ov-note">Con las pagas extra aparte (si en tu nómina sale «Prorr. paga ext.»), la Seguridad Social se paga cada mes también por la parte de las pagas, y en el mes de cada paga se suma la paga, que solo lleva IRPF. El seguro que la nómina suma y vuelve a restar cotiza, pero no lleva IRPF.</p>
+    <p class="ov-note">Se guarda desde el mes en que lo pones y los siguientes usan lo mismo: si en enero te cambia el IRPF, lo cambias en enero y los meses de antes se quedan como estaban. Es una estimación: las horas extra, las bajas o los anticipos no están.</p>
 
     <h4 id="ay-equipo">Datos de la tienda, con el equipo</h4>
     <p>Reseñas, telefonía, SVT y el objetivo de la tienda son los mismos para todo el equipo. En <b>Objetivos y tienda</b>, uno toca <b>Compartir datos de la tienda</b> y lo manda por WhatsApp; los demás copian el mensaje y tocan <b>Pegar de un compañero</b>, y se rellena solo. Tu objetivo no viaja.</p>
@@ -1043,6 +1064,44 @@
   </div>
 </dialog>
 
+<dialog id="dlgNomina">
+  <div class="mbody">
+    <h3>Tu nómina</h3>
+    <p class="sub"><span id="nomMes"></span> · se guarda desde este mes: los siguientes usan lo mismo hasta que lo cambies.</p>
+    <div class="ov-field"><label for="nomFijo">Sueldo fijo bruto al mes (€)</label><input id="nomFijo" type="text" inputmode="decimal" placeholder="—" class="ancho"></div>
+    <p class="ov-note">Lo que suman los conceptos de tu nómina menos la comisión de ventas y el seguro: salario base, pluses y beneficios.</p>
+    <div class="ov-field"><label for="nomIrpf">IRPF (%)</label><input id="nomIrpf" type="text" inputmode="decimal" placeholder="—"></div>
+    <div class="ov-field"><label for="nomCc">Contingencias comunes (%)</label><input id="nomCc" type="text" inputmode="decimal" placeholder="4,85"></div>
+    <div class="ov-field"><label for="nomDes">Desempleo y formación (%)</label><input id="nomDes" type="text" inputmode="decimal" placeholder="1,65"></div>
+    <p class="ov-note">Los tres vienen abajo en tu nómina. Con contrato indefinido, en 2026 la Seguridad Social es 4,85 % y 1,65 % (1,70 % si es temporal).</p>
+    <p class="ov-note p4lbl" style="margin-top:12px">Pagas extra</p>
+    <div class="seg seg3" id="nomExtras">
+      <button type="button" data-v="0">Prorrateadas</button>
+      <button type="button" data-v="6">Junio y dic.</button>
+      <button type="button" data-v="7">Julio y dic.</button>
+    </div>
+    <p class="ov-note p4r">Si abajo en tu nómina sale «Prorr. paga ext.», van aparte.</p>
+    <div id="nomPagaBox" hidden>
+      <div class="ov-field"><label for="nomPaga">Cada paga extra (€)</label><input id="nomPaga" type="text" inputmode="decimal" placeholder="—" class="ancho"></div>
+      <p class="ov-note">Suele ser el salario base más el plus convenio. Si no la sabes, la «Prorr. paga ext.» de tu nómina por 6.</p>
+    </div>
+    <div class="ov-field"><label for="nomSeguro">Seguro que te descuentan (€)</label><input id="nomSeguro" type="text" inputmode="decimal" placeholder="0"></div>
+    <p class="ov-note">Si tu nómina lo suma y luego lo resta (Seguro y Seguro dto.). No cambia lo que cobras, pero cotiza.</p>
+    <p class="ov-note p4lbl" id="nomPregunta" style="margin-top:12px">¿Qué incentivo va en esta nómina?</p>
+    <div class="seg seg3" id="nomDesfase">
+      <button type="button" data-v="0">El de este mes</button>
+      <button type="button" data-v="1">El del mes anterior</button>
+    </div>
+    <h4>Desglose</h4>
+    <table class="nomt" id="nomTabla"></table>
+    <p class="ov-note p4r" id="nomNota"></p>
+  </div>
+  <div class="askrow">
+    <button class="mclose" id="nomCancelar">Cancelar</button>
+    <button class="mclose yes" id="nomGuardar">Guardar</button>
+  </div>
+</dialog>
+
 <dialog id="dlgMeta">
   <div class="mbody">
     <h3>Objetivos y tienda</h3>
@@ -1101,6 +1160,7 @@
     <h3>Novedades</h3>
     <p class="sub">Lo que ha cambiado en la app desde la última vez.</p>
     <ul class="nov">
+      <li data-v="2026-11e"><span>💶</span><div><b>Tu nómina.</b> Pon tu sueldo fijo y tu IRPF y verás lo que vas a cobrar este mes, con tus incentivos, la Seguridad Social y las pagas extra, línea a línea como en tu nómina.</div></li>
       <li data-v="2026-11d"><span>⚠️</span><div><b>Si una venta te va a bajar el incentivo, lo sabes antes.</b> Una unidad sin CARE o sin seguro justo en el límite de un tramo baja todo el mes: al apuntarla, la app te dice cuánto y lo que te sumaría con el servicio.</div></li>
       <li data-v="2026-11c"><span>🧾</span><div><b>Lo que te deja cada venta, sin cifras raras.</b> Ahora es tu incentivo repartido entre tus ventas: suman lo que cobras, y las que llevan CARE o seguro dejan más.</div></li>
       <li data-v="2026-11b"><span>💵</span><div><b>Lo que cobraste.</b> En un mes cerrado, apunta lo que puso la nómina y verás si la app acertó. La gráfica y el total del año lo usan.</div></li>
@@ -1640,6 +1700,7 @@
     pintarMeta(c);
     pintarCobrado(c);
     pintarP4(c);
+    pintarNomina(c);
 
     // El riesgo de caer de tramo va aparte de la lista de movimientos: son
     // dos cosas distintas y las dos interesan a la vez
@@ -2240,6 +2301,202 @@
     save(); document.getElementById("dlgCobrado").close(); render();
     toast(o.cobrado!=null?"Apuntado ✓":"Quitado");
   };
+
+  /* ===== Tu nómina ===== */
+  // El sueldo fijo, el IRPF y lo demás se guardan desde un mes: los siguientes
+  // usan lo mismo hasta que se cambie, y los de antes, lo primero que se puso.
+  // Así una subida de sueldo o el IRPF nuevo de enero no reescriben lo pasado.
+  // La Seguridad Social del trabajador, en las dos líneas de la nómina, para un
+  // indefinido en 2026: contingencias comunes 4,70 + MEI 0,15, y desempleo 1,55
+  // + formación 0,10. Cada línea se redondea por su cuenta, como en la nómina.
+  const CC_DEF=4.85, DES_DEF=1.65;
+  const fmtPct2=new Intl.NumberFormat("es-ES",{maximumFractionDigits:2});
+  function limpiaNom(o){
+    if(!o||typeof o!=="object") return null;
+    const n=v=>(v===""||v==null||!isFinite(Number(v)))?null:Number(v);
+    const pct=(v,d)=>{ v=n(v); return v!=null&&v>=0&&v<100?v:d; };
+    const fijo=n(o.fijo), paga=n(o.paga), seguro=n(o.seguro);
+    if(!(fijo>0)) return null;
+    return {fijo:round2(fijo),
+      irpf:pct(o.irpf,0), cc:pct(o.cc,CC_DEF), des:pct(o.des,DES_DEF),
+      // 0 = prorrateadas; 6 o 7 = la de verano va en junio o en julio (y la otra en diciembre)
+      extras:[6,7].includes(Number(o.extras))?Number(o.extras):0,
+      // Lo que trae cada paga; sin poner, el sueldo fijo
+      paga:paga>0?round2(paga):null,
+      // Un seguro que la nómina suma y vuelve a restar: cotiza pero no lleva IRPF
+      seguro:seguro>0?round2(seguro):0,
+      // 1 = en la nómina va el incentivo del mes anterior
+      desfase:o.desfase?1:0};
+  }
+  function nominaDe(mk){
+    const N=state.nomina;
+    if(!N||typeof N!=="object") return null;
+    const ks=Object.keys(N).filter(k=>/^\d{4}-\d{2}$/.test(k)&&limpiaNom(N[k])).sort();
+    if(!ks.length) return null;
+    let k=ks[0];
+    ks.forEach(x=>{ if(x<=mk) k=x; });
+    return Object.assign(limpiaNom(N[k]),{desde:k});
+  }
+  // Las de una copia, ya limpias (o nada si no trae)
+  function nominasDeCopia(x){
+    if(!x||typeof x!=="object") return undefined;
+    const o={};
+    Object.keys(x).forEach(k=>{ const v=/^\d{4}-\d{2}$/.test(k)&&limpiaNom(x[k]); if(v) o[k]=v; });
+    return Object.keys(o).length?o:undefined;
+  }
+  // La cuenta de una nómina con un incentivo dado, como la hace la nómina:
+  // - Con las pagas aparte, la Seguridad Social se paga cada mes también por su
+  //   parte (dos pagas entre doce meses: la «Prorr. paga ext.»), y en el mes de
+  //   la paga no se vuelve a pagar por ella: la paga solo lleva IRPF.
+  // - El seguro se suma a lo devengado y cotiza, pero no lleva IRPF y se resta.
+  // - Cada descuento se queda en el céntimo.
+  function cuentaNomina(N,inc,m){
+    const imp=N.paga>0?N.paga:N.fijo, seg=N.seguro||0;
+    const paga=(N.extras&&(m+1===N.extras||m===11))?imp:0;
+    const prorrata=N.extras?round2(imp*2/12):0;
+    const bruto=round2(N.fijo+paga+inc+seg);
+    const baseSS=round2(N.fijo+inc+seg+prorrata);
+    const cc=round2(baseSS*N.cc/100), des=round2(baseSS*N.des/100);
+    const baseIrpf=round2(bruto-seg);
+    const irpf=round2(baseIrpf*N.irpf/100);
+    const deducir=round2(cc+des+irpf+seg);
+    return {inc,paga,prorrata,seg,bruto,baseSS,cc,des,ss:round2(cc+des),baseIrpf,irpf,deducir,neto:round2(bruto-deducir)};
+  }
+  // La nómina de un mes, con el incentivo que va en ella: lo cobrado si está
+  // apuntado y, si no, lo que calcula la app, con el plus. En el mes en curso,
+  // además, lo que quedaría a este ritmo.
+  function nominaMes(y,m,N,c){
+    N=N||nominaDe(monthKey(y,m));
+    if(!N) return null;
+    const d=new Date(y,m-(N.desfase?1:0),1), iy=d.getFullYear(), im=d.getMonth();
+    const ci=(c&&c.mk===monthKey(iy,im))?c:computeMonth(iy,im);
+    const cob=cobradoDe(ci.mk);
+    const r=cuentaNomina(N,cob!=null?cob:ci.total,m);
+    r.iy=iy; r.im=im; r.cob=cob; r.plus=ci.plus;
+    const rm=cob==null?ritmoMes(ci,iy,im):null;
+    if(rm&&rm.cierre!=null) r.proy=cuentaNomina(N,rm.cierre,m);
+    return r;
+  }
+  // Euros sin ",00" cuando son redondos: "1.300 €", pero "275,62 €"
+  const eurN=v=>Math.abs(v-Math.round(v))<0.005?fmtEUR0.format(v):fmtEUR.format(v);
+  const MESES_PAGA={6:"junio",7:"julio"};
+  function pintarNomina(c){
+    const N=nominaDe(c.mk), v=$("vNom"), h=$("hNom");
+    $("tileNom").classList.toggle("vacia",!N);
+    $("editNom").classList.toggle("set",!!N);
+    if(!N){
+      $("nomTitulo").textContent="Tu nómina";
+      v.hidden=true;
+      h.innerHTML="💶 <b class=\"p4cta\">Calcula tu nómina</b>: pon tu sueldo fijo y tu IRPF, y la app le suma tus incentivos.";
+      return;
+    }
+    const r=nominaMes(view.y,view.m,N,c);
+    $("nomTitulo").textContent="Tu nómina de "+nombreMes(view.y,view.m);
+    v.hidden=false;
+    v.innerHTML=fmtEUR.format(r.neto)+" <small>neto</small>";
+    const suma=["Fijo "+eurN(N.fijo)];
+    if(r.paga) suma.push("paga extra "+eurN(r.paga));
+    suma.push("incentivo "+eurN(r.inc));
+    let nota="";
+    if(N.desfase) nota="Con el incentivo de "+nombreMes(r.iy,r.im)+(r.cob!=null?", el cobrado":"");
+    else if(r.cob!=null) nota="Con el incentivo que cobraste";
+    else if(r.proy) nota="A este ritmo, a fin de mes: <b>~"+fmtEUR0.format(r.proy.neto)+"</b>";
+    h.innerHTML=suma.join(" + ")+" − SS e IRPF "+eurN(round2(r.ss+r.irpf))
+      +(nota?'<span class="sig">'+nota+"</span>":"");
+  }
+
+  let nomExtras=0, nomDesfase=0;
+  // Lo que hay escrito en el diálogo, sea guardado o no (null sin sueldo)
+  function borradorNom(){
+    const v=id=>{ const x=parseDec($(id).value); return isNaN(x)?null:x; };
+    return limpiaNom({fijo:v("nomFijo"),irpf:v("nomIrpf"),cc:v("nomCc"),des:v("nomDes"),
+      extras:nomExtras,paga:nomExtras?v("nomPaga"):null,seguro:v("nomSeguro"),desfase:nomDesfase});
+  }
+  function abrirNomina(){
+    const N=nominaDe(monthKey(view.y,view.m)), f=v=>String(v).replace(".",",");
+    const ant=new Date(view.y,view.m-1,1);
+    $("nomMes").textContent=monthName(view.y,view.m);
+    $("nomFijo").value=N?f(N.fijo):"";
+    $("nomIrpf").value=N?f(N.irpf):"";
+    $("nomCc").value=f(N?N.cc:CC_DEF);
+    $("nomDes").value=f(N?N.des:DES_DEF);
+    $("nomPaga").value=N&&N.paga?f(N.paga):"";
+    $("nomSeguro").value=N&&N.seguro?f(N.seguro):"";
+    nomExtras=N?N.extras:0; nomDesfase=N?N.desfase:0;
+    marcarSeg("nomExtras",String(nomExtras));
+    $("nomPagaBox").hidden=!nomExtras;
+    // Con los meses escritos se entiende sin pensar: "El de noviembre" o "El de octubre"
+    $("nomPregunta").textContent="¿Qué incentivo va en la nómina de "+nombreMes(view.y,view.m)+"?";
+    $("nomDesfase").querySelector('[data-v="0"]').textContent="El de "+nombreMes(view.y,view.m);
+    $("nomDesfase").querySelector('[data-v="1"]').textContent="El de "+nombreMes(ant.getFullYear(),ant.getMonth());
+    marcarSeg("nomDesfase",String(nomDesfase));
+    pintarBorradorNom();
+    const dlg=document.getElementById("dlgNomina");
+    if(!dlg.open) dlg.showModal();
+    if(!N) $("nomFijo").focus();
+  }
+  function pintarBorradorNom(){
+    const N=borradorNom(), t=$("nomTabla"), nota=$("nomNota");
+    $("nomPaga").placeholder=N?String(N.fijo).replace(".",","):"—";
+    if(!N){ t.innerHTML=""; nota.textContent="Pon tu sueldo fijo y verás aquí tu nómina, con tus incentivos."; return; }
+    // Los porcentajes de la nómina llevan dos decimales: 4,85 %, 12,37 %
+    const r=nominaMes(view.y,view.m,N), pct=p=>fmtPct2.format(p)+"&nbsp;%";
+    // Los mismos nombres y en el mismo orden que la nómina, para compararla línea a línea
+    const fila=(a,b,cls,det)=>"<tr"+(cls?' class="'+cls+'"':"")+"><td>"+a+(det?'<span class="det">'+det+"</span>":"")+"</td><td"+(b<0?' class="menos"':"")+">"
+      +(b<0?"−"+fmtEUR.format(-b):fmtEUR.format(b))+"</td></tr>";
+    const deInc=r.cob!=null?"lo que cobraste":"lo que calcula la app"+(r.plus>0?", con "+eurN(r.plus)+" de plus":"");
+    t.innerHTML=fila("Sueldo fijo",N.fijo)
+      +(r.paga?fila("Paga extra de "+nombreMes(view.y,view.m),r.paga):"")
+      +fila("Incentivo de "+nombreMes(r.iy,r.im),r.inc,"",deInc)
+      +(r.seg?fila("Seguro",r.seg):"")
+      +fila("Total devengado",r.bruto,"tot")
+      +fila("Contingencias comunes ("+pct(N.cc)+")",-r.cc,"","base "+fmtEUR.format(r.baseSS)+(r.prorrata?", con "+fmtEUR.format(r.prorrata)+" de las pagas extra":""))
+      +fila("Desempleo y formación ("+pct(N.des)+")",-r.des)
+      +fila("IRPF ("+pct(N.irpf)+")",-r.irpf,"",Math.abs(r.baseIrpf-r.bruto)>0.005?"sobre "+fmtEUR.format(r.baseIrpf):"")
+      +(r.seg?fila("Seguro dto.",-r.seg):"")
+      +fila("Líquido a percibir",r.neto,"liq");
+    nota.innerHTML=r.proy?"Si el mes sigue a este ritmo, el incentivo llegaría a ~"+fmtEUR0.format(r.proy.inc)
+      +" y la nómina a <b>~"+fmtEUR0.format(r.proy.neto)+"</b>.":"";
+  }
+  $("nomExtras").onclick=e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    nomExtras=+b.dataset.v; marcarSeg("nomExtras",b.dataset.v);
+    $("nomPagaBox").hidden=!nomExtras;
+    pintarBorradorNom();
+  };
+  $("nomDesfase").onclick=e=>{
+    const b=e.target.closest("button"); if(!b) return;
+    nomDesfase=+b.dataset.v; marcarSeg("nomDesfase",b.dataset.v); pintarBorradorNom();
+  };
+  ["nomFijo","nomIrpf","nomCc","nomDes","nomPaga","nomSeguro"].forEach(id=>{
+    $(id).addEventListener("input",pintarBorradorNom);
+    $(id).addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); $("nomGuardar").click(); } });
+  });
+  $("nomCancelar").onclick=()=>document.getElementById("dlgNomina").close();
+  $("nomGuardar").onclick=()=>{
+    const mk=monthKey(view.y,view.m), N=borradorNom();
+    const dlg=document.getElementById("dlgNomina");
+    if(!N){
+      // Sin sueldo se quita la nómina entera, con todos sus meses: se puede deshacer
+      if(!nominaDe(mk)){ $("nomFijo").focus(); return; }
+      const snap=snapshot();
+      delete state.nomina;
+      save(); dlg.close(); render();
+      toast("Nómina quitada","Deshacer",()=>restore(snap),8000);
+      return;
+    }
+    if(!state.nomina||typeof state.nomina!=="object") state.nomina={};
+    delete state.nomina[mk];
+    // Si es lo mismo que ya venía de un mes anterior, no hace falta apuntarlo aquí
+    const ant=nominaDe(mk);
+    const igual=ant&&ant.desde<mk&&["fijo","irpf","cc","des","extras","paga","seguro","desfase"].every(k=>ant[k]===N[k]);
+    if(!igual) state.nomina[mk]=N;
+    save(); dlg.close(); render();
+    toast("Nómina guardada ✓");
+  };
+  $("tileNom").onclick=abrirNomina;
+  $("editNom").onclick=e=>{ e.stopPropagation(); abrirNomina(); };
+  $("tileNom").addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); abrirNomina(); } });
 
   // La ficha de la Parte 4: un chip por multiplicador y una línea de objetivos
   function pintarP4(c){
@@ -3646,7 +3903,7 @@
         const ventas=sanitizeVentas(d.ventas);
         if(await ask("Importar copia","Se importarán "+ventas.length+" ventas y reemplazarán los datos actuales de este dispositivo.","Importar")){
           const snap=snapshot();
-          state={ventas,overrides:(d.overrides&&typeof d.overrides==="object")?d.overrides:{},lastExport:d.lastExport,usos:(d.usos&&typeof d.usos==="object")?d.usos:{},libro:(d.libro>=0&&d.libro<=6)?Math.round(d.libro):undefined,iva:(d.iva>=0&&d.iva<100)?Number(d.iva):undefined,plus:(d.plus>0)?Number(d.plus):undefined,delegacion:["grande","mediana","pequena"].includes(d.delegacion)?d.delegacion:undefined,tema:(d.tema==="light"||d.tema==="dark")?d.tema:undefined,propios:Array.isArray(d.propios)?d.propios.filter(x=>x&&typeof x.n==="string").map(x=>({n:x.n,p:Number(x.p)||0,s:Number(x.s)||0,c:(x.c==="c"||x.c==="g")?x.c:"",sku:typeof x.sku==="string"?x.sku:""})):[]};
+          state={ventas,overrides:(d.overrides&&typeof d.overrides==="object")?d.overrides:{},lastExport:d.lastExport,usos:(d.usos&&typeof d.usos==="object")?d.usos:{},libro:(d.libro>=0&&d.libro<=6)?Math.round(d.libro):undefined,iva:(d.iva>=0&&d.iva<100)?Number(d.iva):undefined,plus:(d.plus>0)?Number(d.plus):undefined,delegacion:["grande","mediana","pequena"].includes(d.delegacion)?d.delegacion:undefined,tema:(d.tema==="light"||d.tema==="dark")?d.tema:undefined,nomina:nominasDeCopia(d.nomina),propios:Array.isArray(d.propios)?d.propios.filter(x=>x&&typeof x.n==="string").map(x=>({n:x.n,p:Number(x.p)||0,s:Number(x.s)||0,c:(x.c==="c"||x.c==="g")?x.c:"",sku:typeof x.sku==="string"?x.sku:""})):[]};
           migrarBases();
           migrarPlus();
           construirIndice();
@@ -3782,7 +4039,7 @@
   // es de este móvil y no viaja en las copias.
   // Cada novedad lleva la versión en que salió (data-v); se enseñan las que
   // son más nuevas que lo último visto
-  const NOVEDADES="2026-11d";
+  const NOVEDADES="2026-11e";
   const NOV_KEY="incentivos:novedades";
   function verNovedades(estrena){
     let visto="";

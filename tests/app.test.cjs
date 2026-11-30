@@ -1146,7 +1146,7 @@ test("recorrido completo: apuntar, buscar, editar, deshacer, objetivo, copia, bo
 test("el índice de la ayuda lleva a cada sección", async () => {
   const p = await abrir(undefined, "2026-11-20T12:00:00");
   await p.click("#btnInfo");
-  assert.equal(await p.locator("#dlgInfo .indice [data-ir]").count(), 24);
+  assert.equal(await p.locator("#dlgInfo .indice [data-ir]").count(), 25);
   // Cada botón lleva a una sección que existe
   const destinos = await p.$$eval("#dlgInfo .indice [data-ir]", l => l.map(b => !!document.getElementById(b.dataset.ir)));
   assert.ok(destinos.every(Boolean));
@@ -1379,5 +1379,135 @@ test("50 ventas al azar junto a los tramos: lo que dice el formulario es lo que 
     }
   }
   assert.ok(avisos >= 10, "salieron " + avisos + " avisos");
+  await cerrar(p);
+});
+
+/* ===== Tu nómina ===== */
+
+// Las filas del desglose, una por línea
+const desglose = async p => blanco(await p.$$eval("#nomTabla tr", l => l.map(r => r.innerText.replace(/\s+/g, " ").trim()).join("\n")));
+const nomina = async p => texto(p, "#vNom");
+
+test("la nómina: fijo más incentivo, menos las dos líneas de Seguridad Social y el IRPF", async () => {
+  const p = await abrir(mesAyuda(), "2026-11-20T12:00:00");
+  // Sin datos, la ficha invita a ponerlos
+  assert.match(await texto(p, "#tileNom"), /Calcula tu nómina/);
+  assert.ok(await p.locator("#vNom").isHidden());
+  await p.click("#tileNom");
+  await p.fill("#nomFijo", "1100");
+  await p.fill("#nomIrpf", "10");
+  // 1.100 + 275,62 = 1.375,62 → 4,85 % = 66,72 · 1,65 % = 22,70 · 10 % = 137,56
+  const t = await desglose(p);
+  assert.match(t, /Sueldo fijo 1\.100,00 €/);
+  assert.match(t, /Incentivo de noviembre lo que calcula la app 275,62 €/);
+  assert.match(t, /Total devengado 1\.375,62 €/);
+  assert.match(t, /Contingencias comunes \(4,85 %\) base 1\.375,62 € −66,72 €/);
+  assert.match(t, /Desempleo y formación \(1,65 %\) −22,70 €/);
+  assert.match(t, /IRPF \(10 %\) −137,56 €/);
+  assert.match(t, /Líquido a percibir 1\.148,64 €/);
+  await p.click("#nomGuardar");
+  assert.equal(await nomina(p), "1.148,64 € neto");
+  const h = await texto(p, "#hNom");
+  assert.match(h, /Fijo 1\.100 € \+ incentivo 275,62 € − SS e IRPF 226,98 €/);
+  // Es el mes en curso: también a cuánto llegaría a este ritmo
+  assert.match(h, /A este ritmo, a fin de mes: ~[\d.]+ €/);
+  assert.deepEqual((await guardado(p)).nomina, { "2026-11": { fijo: 1100, irpf: 10, cc: 4.85, des: 1.65, extras: 0, paga: null, seguro: 0, desfase: 0 } });
+  // La nómina va con el incentivo: una venta más la cambia
+  await p.fill("#fAmount", "1400"); await p.fill("#fScore", "12");
+  await p.click("#tCare"); await p.click("#tSeg");
+  await p.click("#btnSave");
+  assert.notEqual(await nomina(p), "1.148,64 € neto");
+  await cerrar(p);
+});
+
+test("con las pagas extra aparte cotiza su parte cada mes y en diciembre suma la paga, que solo lleva IRPF", async () => {
+  const nomina0 = { "2026-10": { fijo: 1000, irpf: 9.5, cc: 4.85, des: 1.65, extras: 7, paga: 800, seguro: 0.5, desfase: 0 } };
+  const e = { ventas: [], overrides: { "2026-10": { cobrado: 200 }, "2026-12": { cobrado: 200 } }, nomina: nomina0 };
+  const p = await abrir(e, "2027-01-15T12:00:00");
+  await p.click("#prevM");
+  // Diciembre: 1.000 + 800 de paga + 200 + 0,50 de seguro = 2.000,50 devengados.
+  // La base es la de siempre: 1.000 + 200 + 0,50 + 133,33 (1.600 € de pagas entre 12)
+  assert.equal(await nomina(p), "1.723,30 € neto");
+  await p.click("#tileNom");
+  const t = await desglose(p);
+  assert.match(t, /Paga extra de diciembre 800,00 €/);
+  assert.match(t, /Incentivo de diciembre lo que cobraste 200,00 €/);
+  assert.match(t, /Seguro 0,50 €/);
+  assert.match(t, /Total devengado 2\.000,50 €/);
+  assert.match(t, /Contingencias comunes \(4,85 %\) base 1\.333,83 €, con 133,33 € de las pagas extra −64,69 €/);
+  assert.match(t, /Desempleo y formación \(1,65 %\) −22,01 €/);
+  assert.match(t, /IRPF \(9,5 %\) sobre 2\.000,00 € −190,00 €/);
+  assert.match(t, /Seguro dto\. −0,50 €/);
+  assert.match(t, /Líquido a percibir 1\.723,30 €/);
+  await p.click("#nomCancelar");
+  // Noviembre, sin paga ni incentivo: 1.000,50 → 54,99 + 18,71 + 95 + 0,50
+  await p.click("#prevM");
+  assert.equal(await nomina(p), "831,30 € neto");
+  // Octubre: 1.200,50 → 64,69 + 22,01 + 114 + 0,50
+  await p.click("#prevM");
+  assert.equal(await nomina(p), "999,30 € neto");
+  await cerrar(p);
+});
+
+test("se guarda desde el mes: los siguientes lo usan y cambiarlo después no toca los de antes", async () => {
+  const p = await abrir({ ventas: [], overrides: {} }, "2027-01-15T12:00:00");
+  for (let i = 0; i < 3; i++) await p.click("#prevM");
+  assert.equal(await texto(p, "#monthTitle"), "Octubre de 2026");
+  await p.click("#tileNom");
+  await p.fill("#nomFijo", "1000"); await p.fill("#nomIrpf", "10");
+  await p.click("#nomGuardar");
+  // 1.000 → 48,50 + 16,50 + 100 = 165 → 835
+  assert.equal(await nomina(p), "835,00 € neto");
+  await p.click("#nextM");
+  assert.equal(await nomina(p), "835,00 € neto");
+  // Guardar lo mismo en noviembre no lo apunta otra vez
+  await p.click("#tileNom"); await p.click("#nomGuardar");
+  assert.deepEqual(Object.keys((await guardado(p)).nomina), ["2026-10"]);
+  // En diciembre sube el IRPF: diciembre y enero cambian, octubre y noviembre no
+  await p.click("#nextM");
+  await p.click("#tileNom"); await p.fill("#nomIrpf", "12"); await p.click("#nomGuardar");
+  assert.equal(await nomina(p), "815,00 € neto");
+  await p.click("#nextM");
+  assert.equal(await nomina(p), "815,00 € neto");
+  await p.click("#prevM"); await p.click("#prevM");
+  assert.equal(await nomina(p), "835,00 € neto");
+  await p.click("#prevM");
+  assert.equal(await nomina(p), "835,00 € neto");
+  assert.deepEqual(Object.keys((await guardado(p)).nomina).sort(), ["2026-10", "2026-12"]);
+  await cerrar(p);
+});
+
+test("si el incentivo se cobra al mes siguiente, la nómina de noviembre lleva el de octubre", async () => {
+  const e = mesAyuda();
+  e.overrides["2026-10"] = { cobrado: 300 };
+  const p = await abrir(e, "2026-11-20T12:00:00");
+  await p.click("#tileNom");
+  await p.fill("#nomFijo", "1100"); await p.fill("#nomIrpf", "10");
+  assert.equal(await texto(p, '#nomDesfase [data-v="1"]'), "El de octubre");
+  await p.click('#nomDesfase [data-v="1"]');
+  // El ejemplo de la ayuda: 1.100 + 300 = 1.400 → 67,90 + 23,10 + 140 = 1.169
+  assert.match(await desglose(p), /Incentivo de octubre lo que cobraste 300,00 €/);
+  await p.click("#nomGuardar");
+  assert.equal(await nomina(p), "1.169,00 € neto");
+  assert.match(await texto(p, "#hNom"), /Con el incentivo de octubre, el cobrado/);
+  await cerrar(p);
+});
+
+test("la nómina viaja en la copia, y quitarla se puede deshacer", async () => {
+  const p = await abrir(mesAyuda(), "2026-11-20T12:00:00");
+  const copia = Object.assign(mesAyuda(), {
+    nomina: { "2026-11": { fijo: 1100, irpf: 10 }, "basura": { fijo: 5 }, "2026-12": { fijo: -3 } }
+  });
+  await p.setInputFiles("#fileImport", { name: "c.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(copia)) });
+  await p.click("#askYes");
+  assert.equal(await nomina(p), "1.148,64 € neto");
+  // Lo que no es una nómina válida se queda fuera; lo que falta, por defecto
+  assert.deepEqual((await guardado(p)).nomina, { "2026-11": { fijo: 1100, irpf: 10, cc: 4.85, des: 1.65, extras: 0, paga: null, seguro: 0, desfase: 0 } });
+  // Sin sueldo fijo se quita entera, con Deshacer
+  await p.click("#tileNom"); await p.fill("#nomFijo", ""); await p.click("#nomGuardar");
+  assert.match(await texto(p, "#tileNom"), /Calcula tu nómina/);
+  assert.equal((await guardado(p)).nomina, undefined);
+  await p.click("#toastBtn");
+  assert.equal(await nomina(p), "1.148,64 € neto");
   await cerrar(p);
 });

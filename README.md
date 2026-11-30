@@ -195,6 +195,27 @@ campo vacío se vuelve a la suma limpia de los apuntes.
   da más que sumar lo de cada uno, así que se añade una línea ⚡ con las dos
   más cercanas combinadas. Para comparar euros con puntos y
   con servicios, cada uno se mide en ventas medias propias.
+- **Tu nómina**: una ficha con lo que vas a cobrar el mes en vista. Se pone
+  el sueldo fijo bruto (lo que suma la nómina sin la comisión ni el seguro),
+  el IRPF, la Seguridad Social en sus dos líneas (contingencias comunes 4,85 %
+  y desempleo y formación 1,65 %, las de un indefinido en 2026; 1,70 % si es
+  temporal), las pagas extra (prorrateadas, o aparte en junio o julio y en
+  diciembre, con su importe) y un seguro que la nómina suma y vuelve a restar.
+  El desglose sigue el orden de la nómina: fijo, paga extra si toca, incentivo
+  del mes (lo cobrado si está apuntado, si no lo que calcula la app, con el
+  plus), seguro, total devengado, las dos líneas de Seguridad Social, IRPF,
+  seguro dto. y líquido a percibir. Como la nómina:
+  - con las pagas aparte, la base de cotización lleva cada mes su prorrata
+    (dos pagas entre doce) y en el mes de la paga no sube: la paga solo lleva
+    IRPF;
+  - el seguro cotiza pero no lleva IRPF;
+  - cada línea se redondea al céntimo por su cuenta.
+  Comprobada contra una nómina real a tiempo parcial: sale al céntimo. Si la
+  empresa paga el incentivo al mes siguiente, se marca y la nómina de
+  noviembre lleva el de octubre. En el mes en curso dice también a cuánto
+  llegaría a este ritmo. Los datos se guardan desde el mes en que se ponen
+  (los siguientes los heredan y los anteriores no cambian), viajan en la copia
+  de seguridad y nunca se comparten.
 - **Ventas que te bajan el incentivo**: solo puede pasar con una unidad sin
   CARE o sin seguro justo encima de un tramo. Cuenta en el porcentaje sin sumar
   arriba, y si lo deja por debajo del tramo baja el multiplicador de todo el
